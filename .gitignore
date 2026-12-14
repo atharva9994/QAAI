@@ -1,0 +1,10 @@
+node_modules/
+reports/
+.env
+
+# Written by the agent
+summary.md
+bugs/
+proposals/
+decisions.jsonl
+dry-run/

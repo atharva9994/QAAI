@@ -1,0 +1,37 @@
+# Runs Jenkins and one agent on your own computer.
+name: run-and-review
+
+services:
+  # The Jenkins server, at http://localhost:8080 (only reachable from this computer).
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Allow a Git repository in a local folder. Smaller memory limit for laptops.
+      JAVA_OPTS: "-Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true -Xmx768m"
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      # Only the Git data is shared, read-only. Your .env file is not.
+      - ../.git:/project/.git:ro
+      - ./gitconfig:/etc/gitconfig:ro
+
+  # The agent that runs the builds. Start it after creating the node in Jenkins.
+  agent:
+    build: .
+    environment:
+      JENKINS_URL: http://jenkins:8080/
+      JENKINS_AGENT_NAME: node-chrome
+      JENKINS_SECRET: ${JENKINS_SECRET:-}
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      JENKINS_WEB_SOCKET: "true"
+    shm_size: 1gb # Chrome crashes with Docker's small default
+    init: true # cleans up finished Chrome processes
+    restart: on-failure
+    volumes:
+      - agent-work:/home/jenkins/agent
+      - ../.git:/project/.git:ro
+
+volumes:
+  jenkins-home:
+  agent-work:

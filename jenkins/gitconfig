@@ -1,0 +1,4 @@
+# Lets git in the Jenkins container read the project folder,
+# which belongs to a different user there.
+[safe]
+	directory = *

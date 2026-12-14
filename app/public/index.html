@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CAD Part Viewer</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; }
+    button { padding: 8px 16px; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <h1 id="part-name"></h1>
+  <p>Mass: <span id="mass"></span> kg</p>
+
+  <!-- DELIBERATE CHANGE: this label used to be "Save". -->
+  <button id="save">Save file</button>
+  <button id="export">Export</button>
+
+  <p>Status: <span id="status">Ready</span></p>
+  <div id="preview-area"></div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+
+    // Load the part name and mass from the server.
+    fetch('/api/part')
+      .then((response) => response.json())
+      .then((part) => {
+        byId('part-name').textContent = part.name;
+        byId('mass').textContent = part.massKg;
+      });
+
+    byId('save').onclick = () => { byId('status').textContent = 'Saved'; };
+    byId('export').onclick = () => { byId('status').textContent = 'Exported'; };
+
+    // DELIBERATE FLAKINESS: the preview appears after 0 to 3 seconds,
+    // but the test only waits 1.5 seconds, so it fails about half the time.
+    setTimeout(() => {
+      const preview = document.createElement('p');
+      preview.id = 'preview';
+      preview.textContent = 'Preview ready';
+      byId('preview-area').append(preview);
+    }, Math.random() * 3000);
+  </script>
+</body>
+</html>

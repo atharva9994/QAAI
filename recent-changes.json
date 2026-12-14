@@ -1,0 +1,23 @@
+[
+  {
+    "id": "a1f3c09",
+    "date": "2026-12-11",
+    "author": "dev-one",
+    "message": "Rename the Save button to 'Save file' on the part page",
+    "files": ["app/public/index.html"]
+  },
+  {
+    "id": "b72e4d1",
+    "date": "2026-12-11",
+    "author": "dev-two",
+    "message": "Refactor the part API and move unit conversion into a helper",
+    "files": ["app/server.js"]
+  },
+  {
+    "id": "c5580ab",
+    "date": "2026-12-10",
+    "author": "dev-one",
+    "message": "Adjust page spacing and fonts",
+    "files": ["app/public/index.html"]
+  }
+]

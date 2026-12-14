@@ -1,0 +1,6 @@
+{
+  "spec": "tests/**/*.test.js",
+  "timeout": 15000,
+  "reporter": "mocha-multi-reporters",
+  "reporter-option": ["configFile=reporters.json"]
+}
