@@ -1,176 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Run and review</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --page: #f6f6f5; --card: #ffffff; --ink: #191919; --soft: #666666; --line: #e7e7e7;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --page: #101010; --card: #191919; --ink: #efefef; --soft: #9c9c9c; --line: #303030; }
-    }
-    body {
-      margin: 0 auto; padding: 32px 20px; max-width: 1040px;
-      background: var(--page); color: var(--ink);
-      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    h1 { font-size: 22px; margin: 0 0 16px; }
-    h2 { font-size: 18px; margin: 0 0 8px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin-bottom: 16px; }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-    button {
-      font: inherit; font-weight: 600; padding: 10px 20px; cursor: pointer;
-      background: var(--ink); color: var(--card); border: 0; border-radius: 6px;
-    }
-    button:disabled { opacity: 0.45; cursor: default; }
-    .soft { color: var(--soft); font-size: 13px; }
-    #step { font-weight: 600; margin: 0 0 16px; }
-    ul { list-style: none; margin: 0 0 20px; padding: 0; }
-    li { padding: 3px 0; }
-    .scroll { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { text-align: left; padding: 8px 14px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--soft); font-size: 13px; }
-    iframe { width: 100%; height: 600px; border: 0; }
-    [hidden] { display: none; }
-  </style>
+  <!-- Only load things from this app. Nothing comes from, or goes to, the internet. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <title>Run &amp; Review Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/panel-ui/style.css">
+  <script src="/panel-ui/script.js"></script>
+  <script src="/panel-ui/insights.js"></script>
+  <script src="/panel-ui/simulation.js"></script>
 </head>
 <body>
-  <h1>Run and review</h1>
-
-  <div class="card">
-    <div class="controls">
-      <button id="run" type="button">Run tests and agent</button>
-      <label><input id="dry" type="checkbox"> Dry run (no API cost)</label>
-    </div>
-    <p id="message" class="soft" role="alert"></p>
-  </div>
-
-  <div class="card" id="progress" hidden>
-    <p id="step" role="status"></p>
-    <h2>Tests</h2>
-    <ul id="tests"></ul>
-    <div id="failures" hidden>
-      <h2>Agent review</h2>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Test</th><th>Label</th><th>Decided by</th><th>Reruns</th><th>Result</th></tr></thead>
-          <tbody></tbody>
-        </table>
+  <header class="top">
+    <div class="top-inner">
+      <h1>Run &amp; Review Agent</h1>
+      <span id="pill" class="pill" data-state="idle" role="status">Idle</span>
+      <div class="controls">
+        <button id="theme" class="plain" type="button">Light mode</button>
+        <label class="switch">
+          <input id="dry" type="checkbox" role="switch">
+          <span class="track" aria-hidden="true"></span>
+          <span>Dry run <small>no API cost</small></span>
+        </label>
+        <button id="simulate" class="secondary" type="button">Simulate 200 tests</button>
+        <button id="run" class="primary" type="button">Run</button>
       </div>
     </div>
-  </div>
+    <div id="ribbon" class="ribbon">
+      <span><b>SIMULATED</b> Made-up run. No tests and no API calls.</span>
+      <button id="simulate-stop" type="button">Back to real data</button>
+    </div>
+  </header>
 
-  <div id="report" hidden>
-    <p id="report-note" class="soft"></p>
-    <!-- The sandbox stops the report from running any scripts. -->
-    <iframe title="Test run report" sandbox="allow-same-origin"></iframe>
-  </div>
+  <main>
+    <p id="message" class="message" role="alert" hidden></p>
 
-  <script>
-    const byId = (id) => document.getElementById(id);
-    const frame = document.querySelector('iframe');
-    let timer;
+    <section class="card" aria-labelledby="pipeline-title">
+      <div class="head">
+        <h2 id="pipeline-title">Pipeline</h2>
+        <span id="timer" class="timer" title="Run time">0:00</span>
+      </div>
+      <ol id="pipeline" class="pipeline">
+        <li><b>Start app</b><small>Open the part page</small></li>
+        <li><b>Run tests</b><small>Check it in Chrome</small></li>
+        <li><b>Triage</b><small>Label each failure</small></li>
+        <li><b>Reruns</b><small>Rule out glitches</small></li>
+        <li><b>Report</b><small>Write the results</small></li>
+      </ol>
+    </section>
 
-    // Adds an element with plain text. Never inserts HTML, so test names
-    // and error messages cannot change the page.
-    function add(parent, tag, text) {
-      const element = document.createElement(tag);
-      element.textContent = text;
-      parent.append(element);
-      return element;
-    }
+    <div class="live">
+      <section class="card" aria-labelledby="tests-title">
+        <div class="head">
+          <h2 id="tests-title">Tests</h2>
+          <span id="test-count" class="soft"></span>
+        </div>
+        <ul id="tests" class="tests"></ul>
+      </section>
 
-    function showReport(kind, note) {
-      byId('report-note').textContent = note;
-      byId('report').hidden = false;
-      frame.src = `/panel/report/${kind}?t=${Date.now()}`; // the time avoids an old copy
-    }
+      <section class="card feed-card" aria-labelledby="feed-title">
+        <div class="head"><h2 id="feed-title">Agent feed</h2></div>
+        <ol id="feed" class="feed" role="log" tabindex="0" aria-labelledby="feed-title"></ol>
+        <p id="feed-empty" class="soft">Start a run to see each decision as the agent makes it.</p>
+      </section>
+    </div>
 
-    // Make the frame as tall as the report, so there is only one scroll bar.
-    function fitFrame() {
-      const page = frame.contentDocument?.documentElement;
-      if (!page) return;
-      frame.style.height = '0';
-      frame.style.height = `${page.scrollHeight}px`;
-    }
-    frame.onload = fitFrame;
-    window.onresize = fitFrame;
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="head">
+        <h2 id="results-title">Results</h2>
+        <a id="full-report" target="_blank" rel="noopener">Open the full report</a>
+      </div>
+      <p id="results-note" class="soft"></p>
+      <div id="results-body"></div>
+    </section>
 
-    function show(run) {
-      const running = run.state === 'running';
-      byId('run').disabled = running;
-      byId('dry').disabled = running;
-      byId('progress').hidden = run.state === 'idle';
-      if (run.state === 'idle') return;
+    <section id="impact" aria-labelledby="impact-title" hidden>
+      <div class="head"><h2 id="impact-title">Impact</h2></div>
+      <div id="impact-body" class="impact"></div>
+    </section>
 
-      const icon = { running: '⏳', done: '✓', failed: '✕' }[run.state];
-      const verdict = run.state === 'done' ? `: ${run.verdict}` : '';
-      const dry = run.dryRun ? ' (dry run)' : '';
-      const step = `${icon} ${run.step}${verdict}${dry}`;
-      // Only change the text when it is different, so screen readers do not repeat it.
-      if (byId('step').textContent !== step) byId('step').textContent = step;
+    <section id="history" class="card real-data" aria-labelledby="history-title" hidden>
+      <div class="head"><h2 id="history-title">History</h2></div>
+      <div id="legend" class="legend"></div>
+      <div class="history">
+        <figure>
+          <figcaption>Tests per run, oldest first</figcaption>
+          <div id="chart" class="chart"></div>
+          <p id="chart-detail" class="soft" aria-live="polite"></p>
+        </figure>
+        <div id="grid" class="scroll" tabindex="0" role="region" aria-label="Result of each test in past runs"></div>
+      </div>
+    </section>
 
-      byId('tests').replaceChildren();
-      for (const test of run.tests) {
-        add(byId('tests'), 'li', `${test.passed ? '✓' : '✕'} ${test.name}${test.passed ? '' : ' (failed)'}`);
-      }
+    <div class="pair real-data">
+      <section id="flaky" class="card" aria-labelledby="flaky-title" hidden>
+        <div class="head">
+          <h2 id="flaky-title">Flaky tests</h2>
+          <span class="soft">How often the result changes between runs</span>
+        </div>
+        <ul id="flaky-body" class="flaky"></ul>
+      </section>
 
-      const table = document.querySelector('#failures tbody');
-      byId('failures').hidden = run.failures.length === 0;
-      table.replaceChildren();
-      for (const failure of run.failures) {
-        const row = add(table, 'tr', '');
-        add(row, 'td', failure.test);
-        add(row, 'td', failure.label.replace('_', ' '));
-        add(row, 'td', `${failure.decidedBy}, ${failure.confidence.toFixed(2)}`);
-        add(row, 'td', failure.reruns.join(', ') || 'none');
-        add(row, 'td', failure.result || '…');
-      }
-    }
+      <section class="card" aria-labelledby="accuracy-title">
+        <div class="head">
+          <h2 id="accuracy-title">Accuracy check</h2>
+          <div class="action">
+            <span id="accuracy-cost" class="soft"></span>
+            <button id="accuracy-run" class="secondary" type="button">Check</button>
+          </div>
+        </div>
+        <p id="accuracy-problem" class="message" role="alert" hidden></p>
+        <div id="accuracy-body" class="accuracy"><p class="soft">Runs the triage on made-up failures with known answers.</p></div>
+      </section>
+    </div>
 
-    // Asks the server for the progress, and asks again while a run is going on.
-    async function refresh(firstTime) {
-      clearTimeout(timer);
-      try {
-        const run = await (await fetch('/panel/status')).json();
-        show(run);
-        byId('message').textContent = '';
-        if (run.state === 'running') {
-          byId('report').hidden = true;
-          timer = setTimeout(refresh, 700);
-        } else if (run.state === 'done') {
-          showReport(run.dryRun ? 'dry' : 'real', '');
-        } else if (firstTime && run.hasLastReport) {
-          showReport('real', 'Report from the last normal run:');
-        }
-      } catch {
-        byId('message').textContent = 'The app is not answering. Is "npm start" still running?';
-        timer = setTimeout(refresh, 3000);
-      }
-    }
+    <section class="card real-data" aria-labelledby="conversion-title">
+      <div class="head">
+        <h2 id="conversion-title">Java to JavaScript <em class="tag">Demo</em></h2>
+        <div class="action">
+          <span id="conversion-cost" class="soft"></span>
+          <button id="conversion-run" class="secondary" type="button">Convert</button>
+        </div>
+      </div>
+      <p id="conversion-problem" class="message" role="alert" hidden></p>
+      <div id="conversion-body"><p class="soft">Converts one sample Java Selenium test and runs the result.</p></div>
+    </section>
 
-    byId('run').onclick = async () => {
-      byId('run').disabled = true; // at once, so a double click cannot start two runs
-      let error = '';
-      try {
-        const response = await fetch('/panel/run', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dryRun: byId('dry').checked }),
-        });
-        if (!response.ok) error = (await response.json()).error;
-      } catch {
-        error = 'The app is not answering. Is "npm start" still running?';
-      }
-      await refresh();
-      if (error) byId('message').textContent = error;
-    };
+    <details class="card how" open>
+      <summary><h2>How it works</h2></summary>
+      <ol>
+        <li><b>Start app</b> The demo part page is opened in a hidden Chrome window.</li>
+        <li><b>Run tests</b> Each test uses the page like a person would and checks one thing.</li>
+        <li><b>Triage</b> A fixed rule spots services that are down. Claude reads the other failures, says what kind of problem each one is, and how sure it is.</li>
+        <li><b>Reruns</b> Possible glitches are tried again, up to 3 times. A suspected bug is checked once more.</li>
+        <li><b>Report</b> The agent suggests READY or BLOCKED, and drafts bug reports and test updates. It tries each update in a temporary copy.</li>
+      </ol>
+      <p class="soft">A person always decides. The agent never files a bug or changes a test by itself. In a dry run Claude is not asked, so those failures are left for a person to check.</p>
+    </details>
 
-    refresh(true);
-  </script>
+    <details class="card why">
+      <summary><h2>Why this approach</h2></summary>
+      <div class="why-cards">
+        <details>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM10 10h4M17 10v4"/></svg><b>Fits Selenium, Jenkins, GitLab</b></summary>
+          <p>It reads a standard JUnit report, and this project already has pipelines for Jenkins, GitLab CI and GitHub Actions.</p>
+        </details>
+        <details>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6M17 15l2 2 3-4"/></svg><b>Rules before AI</b></summary>
+          <p>A free rule handles clear network errors first, and only the other failures go to Claude, together in one call.</p>
+        </details>
+        <details>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3-6 7-6M15 18l2 2 4-4"/></svg><b>People approve fixes</b></summary>
+          <p>The agent only writes drafts: a person decides about every bug report and every test change.</p>
+        </details>
+        <details>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9c-1-1-5-1.5-5 .8 0 2.4 5 1.5 5 4 0 2.2-4 2.2-5.5.7M12 6.5v11"/></svg><b>About 1 cent per run</b></summary>
+          <p>A full demo run makes 2 small API calls, estimated at 1 to 2 cents, and the Impact section shows the cost of each run from the tokens it used.</p>
+        </details>
+        <details>
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><b>Rolls out read-only first</b></summary>
+          <p>It can start by only reading reports and suggesting labels, and gets more tasks once its accuracy is known.</p>
+        </details>
+      </div>
+      <ol class="rollout" aria-label="Rollout plan">
+        <li>Suggest</li>
+        <li>Measure accuracy</li>
+        <li>Enable reruns</li>
+        <li>Draft bugs and fixes</li>
+      </ol>
+    </details>
+  </main>
 </body>
 </html>

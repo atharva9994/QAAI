@@ -4,7 +4,8 @@
 //   3. rerun the failures that may be glitches
 //   4. write the summary, draft bug reports, proposed test updates and decision log
 //   5. save the results to history.json
-//   6. write report.html, one page with all of the above
+//   6. write report.html, one page with all of the above, and run.json with the
+//      times and API cost for the control panel
 // Run the tests first ("npm test") and keep the app running for the reruns.
 //
 // Option: --dry-run makes no Claude API calls, writes its output to the
@@ -13,23 +14,21 @@ const fs = require('fs');
 const path = require('path');
 const { parseArgs } = require('util');
 
-// Read .env from this folder into process.env. Variables that are already set
-// (for example by Jenkins) are kept. "quiet" turns off dotenv's log line.
-require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
-
+const { MODEL } = require('./lib/env'); // also reads .env
+const { getUsage } = require('./lib/claude');
 const { readResults } = require('./lib/results');
 const { loadHistory, pastResults, saveHistory } = require('./lib/history');
 const { classifyAll } = require('./lib/classify');
 const { listTests, rerun } = require('./lib/rerun');
 const { proposeUpdate } = require('./lib/propose');
-const { suggest, buildSummary, buildBugReport } = require('./lib/reports');
+const { verifyFix } = require('./lib/verify');
+const { suggest, fixWords, buildSummary, buildBugReport } = require('./lib/reports');
 const { buildDashboard } = require('./lib/dashboard');
 
 const RESULTS_FILE = path.join(__dirname, 'reports', 'results.xml');
 const CHANGES_FILE = path.join(__dirname, 'recent-changes.json');
 // Jenkins sets HISTORY_FILE to a place that is kept between builds.
 const HISTORY_FILE = process.env.HISTORY_FILE || path.join(__dirname, 'history.json');
-const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 
 // Tells the control panel what is happening. Does nothing when the agent
 // is started from a terminal, because then there is no one to send to.
@@ -74,6 +73,7 @@ function emptyFolder(folder, extension) {
 }
 
 async function main() {
+  const startedAt = Date.now();
   // parseArgs rejects unknown options, so a typo like --dryrun stops the agent
   // instead of making real API calls.
   const { values } = parseArgs({
@@ -87,6 +87,7 @@ async function main() {
     throw new Error('reports/results.xml not found. Run "npm test" first.');
   }
   const { runId, tests } = readResults(RESULTS_FILE);
+  const testsEndedAt = fs.statSync(RESULTS_FILE).mtimeMs; // Mocha writes the report at the end
   if (tests.length === 0) {
     throw new Error(
       'The test report is empty. Chrome may not have started, or the disk may be full. ' +
@@ -154,6 +155,7 @@ async function main() {
   emptyFolder(path.join(outputDir, 'proposals'), '.diff');
   const bugs = []; // the same texts, kept for report.html
   const diffs = [];
+  let bugsReadyAt = null;
   for (const [i, review] of reviews.entries()) {
     const failure = failures[i];
 
@@ -164,8 +166,13 @@ async function main() {
       const text = buildBugReport(review, failure, past, run, commit);
       fs.writeFileSync(path.join(outputDir, review.output), text);
       bugs.push({ test: failure.name, text });
+      bugsReadyAt = Date.now();
     }
+  }
 
+  // Test updates come after the bug reports, because they take longer.
+  for (const [i, review] of reviews.entries()) {
+    const failure = failures[i];
     if (review.group === 'test_update') {
       const { diff, error } = await proposeUpdate(failure, review.reason, {
         recentChanges, model: MODEL,
@@ -173,7 +180,14 @@ async function main() {
       if (diff) {
         review.output = `proposals/${fileName(failure.name)}.diff`;
         fs.writeFileSync(path.join(outputDir, review.output), diff);
-        diffs.push({ test: failure.name, text: diff });
+
+        // Try the update in a temporary copy. The real test file is not changed.
+        await sendProgress({ type: 'fix', test: failure.name, fix: 'checking' });
+        console.log(`Checking the proposed update for "${failure.title}"...`);
+        review.fix = verifyFix(failure, diff);
+        console.log(`  ${fixWords(review.fix)}. ${review.fix.note}`);
+        await sendProgress({ type: 'fix', test: failure.name, fix: fixWords(review.fix) });
+        diffs.push({ test: failure.name, text: diff, fix: review.fix });
       } else {
         // Without a proposal, a person has to update the test.
         review.group = 'needs_person';
@@ -215,6 +229,20 @@ async function main() {
     dashboardFile,
     buildDashboard({ run, tests, suite, bugs, diffs, pastRuns: history })
   );
+
+  // A failure with the label "unsure" still needs a person to find the cause.
+  const toPerson = reviews.filter((review) => review.label === 'unsure').length;
+  const facts = {
+    runId,
+    dryRun,
+    triaged: reviews.length - toPerson,
+    toPerson,
+    agentMs: Date.now() - startedAt,
+    bugsReadyMs: bugsReadyAt && Math.round(bugsReadyAt - testsEndedAt), // null without a bug report
+    api: getUsage(),
+    fixes: reviews.filter((r) => r.fix).map((r) => ({ test: r.test, ...r.fix })),
+  };
+  fs.writeFileSync(path.join(outputDir, 'run.json'), JSON.stringify(facts, null, 2) + '\n');
 
   await sendProgress({ type: 'verdict', verdict: suggest(run).verdict });
   console.log(`\n${summary}`);

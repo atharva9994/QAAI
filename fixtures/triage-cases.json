@@ -1,0 +1,161 @@
+{
+  "note": "Made-up failures with the label that a person would choose. Used by the accuracy check.",
+  "recentChanges": [
+    {
+      "id": "d10a7e2",
+      "date": "2026-12-05",
+      "author": "dev-three",
+      "message": "Rename the Delete button to 'Remove' on the order page",
+      "files": [
+        "web/orders.html"
+      ]
+    },
+    {
+      "id": "e4471bc",
+      "date": "2026-12-05",
+      "author": "dev-one",
+      "message": "Change the order page heading from 'My orders' to 'Order overview'",
+      "files": [
+        "web/orders.html"
+      ]
+    },
+    {
+      "id": "f09b3d8",
+      "date": "2026-12-04",
+      "author": "dev-two",
+      "message": "Simplify the invoice total calculation",
+      "files": [
+        "server/invoice.js"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "Order list loads the prices",
+      "expected": "environment",
+      "error": "connect ECONNREFUSED 127.0.0.1:7001",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Order list loads the prices', async function () {\n  assert.strictEqual(await getStatusCode(PRICE_SERVICE_URL), 200);\n});"
+    },
+    {
+      "name": "Login page sends the reset mail",
+      "expected": "environment",
+      "error": "getaddrinfo ENOTFOUND mail.test.invalid",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Login page sends the reset mail', async function () {\n  assert.strictEqual(await sendTestMail(MAIL_HOST), 'sent');\n});"
+    },
+    {
+      "name": "Order page shows the stock level",
+      "expected": "environment",
+      "error": "Expected status 200 but got 503 (Service Unavailable) from http://stock.test.invalid/health",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Order page shows the stock level', async function () {\n  const status = await getStatusCode(STOCK_HEALTH_URL);\n  assert.strictEqual(status, 200);\n});"
+    },
+    {
+      "name": "Order page deletes an order",
+      "expected": "expected_change",
+      "error": "no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\"//button[text()='Delete']\"}",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed"
+      ],
+      "testCode": "it('Order page deletes an order', async function () {\n  await driver.findElement(By.xpath(\"//button[text()='Delete']\")).click();\n  assert.strictEqual(await rowCount(), 0);\n});"
+    },
+    {
+      "name": "Order page shows the heading",
+      "expected": "expected_change",
+      "error": "Expected 'My orders' but got 'Order overview'",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Order page shows the heading', async function () {\n  const heading = await driver.findElement(By.css('h1')).getText();\n  assert.strictEqual(heading, 'My orders');\n});"
+    },
+    {
+      "name": "Invoice adds the tax",
+      "expected": "real_bug",
+      "error": "Expected total 119.00 but got 100.00",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Invoice adds the tax', async function () {\n  const total = await driver.findElement(By.id('total')).getText();\n  assert.strictEqual(total, '119.00');\n});"
+    },
+    {
+      "name": "Order list sorts by date",
+      "expected": "real_bug",
+      "error": "Expected ['2026-03-01','2026-02-01','2026-01-01'] but got ['2026-03-01','2026-01-01','2026-02-01']",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed"
+      ],
+      "testCode": "it('Order list sorts by date', async function () {\n  await driver.findElement(By.id('sort-date')).click();\n  assert.deepStrictEqual(await dateColumn(), ['2026-03-01', '2026-02-01', '2026-01-01']);\n});"
+    },
+    {
+      "name": "Order page opens the print dialog",
+      "expected": "flaky",
+      "error": "Waiting for element to be located By(css selector, *[id=\"print-dialog\"])\nWait timed out after 1013ms",
+      "pastResults": [
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed_on_rerun",
+        "passed",
+        "failed",
+        "passed"
+      ],
+      "testCode": "it('Order page opens the print dialog', async function () {\n  await driver.findElement(By.id('print')).click();\n  await driver.wait(until.elementLocated(By.id('print-dialog')), 1000);\n});"
+    },
+    {
+      "name": "Order list loads the next page",
+      "expected": "flaky",
+      "error": "stale element reference: stale element not found in the current frame",
+      "pastResults": [
+        "passed",
+        "passed_on_rerun",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed_on_rerun",
+        "passed"
+      ],
+      "testCode": "it('Order list loads the next page', async function () {\n  const row = await driver.findElement(By.css('tr.order'));\n  await driver.findElement(By.id('next')).click();\n  await row.getText();\n});"
+    },
+    {
+      "name": "Settings page keeps the language",
+      "expected": "unsure",
+      "error": "Error: unexpected state",
+      "pastResults": [],
+      "testCode": "it('Settings page keeps the language', async function () {\n  await runScenario('language');\n});"
+    }
+  ]
+}

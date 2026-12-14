@@ -3,10 +3,12 @@
 // The API key never comes near this file. agent.js reads it from .env in its own
 // process, and the page only receives the fields of the "run" object below.
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { spawn, fork } = require('child_process');
 const express = require('express');
+const { checkDiskSpace } = require('../lib/disk');
+const { loadHistory } = require('../lib/history');
+const { flakyReport } = require('../lib/flaky');
 
 const ROOT = path.join(__dirname, '..');
 const RESULTS_FILE = path.join(ROOT, 'reports', 'results.xml');
@@ -14,24 +16,16 @@ const REPORTS = {
   real: path.join(ROOT, 'report.html'),
   dry: path.join(ROOT, 'dry-run', 'report.html'),
 };
+const HISTORY_FILE = process.env.HISTORY_FILE || path.join(ROOT, 'history.json');
 
-// A full disk stops Chrome from starting and can damage the saved files.
-const MIN_FREE_MB = 300;
-
-function checkDiskSpace() {
-  for (const folder of [ROOT, os.tmpdir()]) {
-    const { bavail, bsize } = fs.statfsSync(folder);
-    const freeMb = Math.floor((bavail * bsize) / (1024 * 1024));
-    if (freeMb < MIN_FREE_MB) {
-      throw new Error(
-        `Not enough disk space: only ${freeMb} MB free for ${folder}. Free at least ${MIN_FREE_MB} MB and try again.`
-      );
-    }
-  }
-}
+// The result files that the page may read, in the project folder or in dry-run.
+const DATA_FILES = { run: 'run.json', accuracy: 'accuracy.json', conversion: 'conversion.json' };
+const FOLDERS = { real: ROOT, dry: path.join(ROOT, 'dry-run') };
+const TASKS = ['accuracy', 'conversion']; // see scripts/task.js
 
 // The current or latest run. There is only one, so two runs can never overlap.
 let run = { state: 'idle' }; // state: idle, running, done or failed
+let task = ''; // the extra task that is running now, if any
 
 // Step 1: run all tests (the same as "npm test") and note each result as it appears.
 function runTests(env) {
@@ -94,6 +88,7 @@ function runAgent(env, dryRun) {
       }
       if (message.type === 'rerun') failure.reruns[message.attempt - 1] = message.outcome;
       if (message.type === 'result') failure.result = message.result;
+      if (message.type === 'fix') failure.fix = message.fix;
       if (message.type === 'verdict') run.verdict = message.verdict;
     });
 
@@ -105,6 +100,26 @@ function runAgent(env, dryRun) {
     child.on('close', (code) => {
       if (code === 0) resolve();
       else reject(new Error(errors.trim().split('\n').pop() || 'The agent stopped early.'));
+    });
+  });
+}
+
+// Runs an extra task and returns its saved result.
+function runTask(name, dryRun, appUrl) {
+  checkDiskSpace();
+  return new Promise((resolve, reject) => {
+    const script = path.join(ROOT, 'scripts', 'task.js');
+    const child = fork(script, dryRun ? [name, '--dry-run'] : [name], {
+      cwd: ROOT, env: { ...process.env, BASE_URL: appUrl }, silent: true, timeout: 5 * 60 * 1000,
+    });
+    let errors = '';
+    child.stderr.on('data', (text) => (errors += text));
+    child.stdout.resume();
+    child.on('error', reject);
+    child.on('close', (code) => {
+      const file = path.join(FOLDERS[dryRun ? 'dry' : 'real'], DATA_FILES[name]);
+      if (code === 0) resolve(JSON.parse(fs.readFileSync(file, 'utf8')));
+      else reject(new Error(errors.trim().split('\n').pop() || 'The task stopped early.'));
     });
   });
 }
@@ -153,7 +168,22 @@ function createPanel(port) {
     res.type('html').send(fs.readFileSync(file, 'utf8'));
   });
 
-  panel.post('/run', express.json(), (req, res) => {
+  panel.get('/data/:name/:kind', (req, res) => {
+    const { name, kind } = req.params;
+    const known = Object.hasOwn(DATA_FILES, name) && Object.hasOwn(FOLDERS, kind);
+    const file = known && path.join(FOLDERS[kind], DATA_FILES[name]);
+    res.json(file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null);
+  });
+
+  panel.get('/flaky', (req, res) => res.json(flakyReport(loadHistory(HISTORY_FILE))));
+
+  // A made-up large run. The page replays it, so no tests and no agent are started.
+  panel.get('/simulation', (req, res) => {
+    res.sendFile(path.join(ROOT, 'fixtures', 'simulated-run.json'));
+  });
+
+  // Checks for everything that starts work.
+  function checkStart(req, res, next) {
     // Browsers always say which site a POST comes from. Only accept our own page.
     if (req.headers.origin !== `http://${req.headers.host}`) {
       return res.status(403).json({ error: 'Not allowed' });
@@ -161,9 +191,26 @@ function createPanel(port) {
     if (typeof req.body?.dryRun !== 'boolean') {
       return res.status(400).json({ error: 'dryRun must be true or false' });
     }
-    if (run.state === 'running') {
+    if (run.state === 'running' || task) {
       return res.status(409).json({ error: 'A run is already in progress' });
     }
+    next();
+  }
+
+  // Answers when the task is finished.
+  panel.post('/task/:name', express.json(), checkStart, async (req, res) => {
+    if (!TASKS.includes(req.params.name)) return res.status(404).json({ error: 'Unknown task' });
+    task = req.params.name;
+    try {
+      res.json(await runTask(task, req.body.dryRun, appUrl));
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    } finally {
+      task = '';
+    }
+  });
+
+  panel.post('/run', express.json(), checkStart, (req, res) => {
     startRun(req.body.dryRun, appUrl); // carries on in the background
     res.status(202).json({ started: true });
   });

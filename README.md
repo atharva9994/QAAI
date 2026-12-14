@@ -29,7 +29,10 @@ All data is made up: the app, the commits, the test history and the bugs.
    | real_bug | 1, to confirm it |
    | expected_change, unsure | none |
 
-4. It writes the results:
+4. It tries each proposed test update in a temporary copy, reruns only that test, and marks
+   it **Fix verified** or **Fix not verified**. The real test files are never changed.
+
+5. It writes the results:
 
    | File | Content |
    |---|---|
@@ -37,6 +40,7 @@ All data is made up: the app, the commits, the test history and the bugs.
    | `summary.md` | Manager summary with a READY or BLOCKED suggestion |
    | `bugs/` | One draft bug report per confirmed bug, in GitLab issue format |
    | `proposals/` | One suggested test update (diff) per expected change. Never applied automatically |
+   | `run.json` | Times, API cost and fix checks of the last run, for the control panel |
    | `decisions.jsonl` | One line per decision |
    | `history.json` | Results of past runs. The first four runs are sample data |
 
@@ -91,12 +95,90 @@ git apply proposals/part-page-saves-the-part.diff
 
 ### Use the control panel instead
 
-With the app running, open <http://localhost:3000/panel> and select **Run tests and agent**.
-The page shows each step as it happens and then the dashboard. Tick **Dry run** to make no
-API calls. Only one run can go on at a time.
+With the app running, open <http://localhost:3000/panel> and select **Run**. The page shows the
+pipeline, each test and each decision of the agent as it happens, and then the results and the
+history. Turn on **Dry run** to make no API calls. Only one run can go on at a time.
 
 The app only accepts connections from your own computer, and the API key is never sent to
 the page.
+
+The panel also has these parts:
+
+| Part | What it shows | API calls |
+|---|---|---|
+| Impact | Failures triaged automatically or sent to a person, times, and API cost | none extra |
+| Simulate 200 tests | Replays a made-up run with 25 failures. Labelled SIMULATED everywhere | none |
+| Flaky tests | How often each test's result changes, with a suggested fix for flaky tests | none |
+| Accuracy check | Runs the triage on 10 made-up failures with known answers | 1 |
+| Java to JavaScript (demo) | Converts a sample Java test, runs it and shows both versions | 1 |
+
+With **Dry run** on, the accuracy check only tests the fixed rule, and the Java demo uses a
+conversion that was written in advance. Both are then free. You can also run them from a
+terminal: `npm run accuracy`, `npm run convert`, or `accuracy:dry` and `convert:dry`.
+
+How the numbers are worked out:
+
+- **Review time saved** is an estimate: failures triaged automatically, times an assumed 10
+  minutes each. You can change the 10 in the panel. It does not include the time a person
+  needs to check the agent's work.
+- **Tests end to bug report** is the time from the end of the test run until the last draft
+  bug report was saved. If you start the agent later by hand, the wait is included.
+- **API cost** is the number of tokens the API reported, times the list price in
+  `lib/claude.js`. Check that price when you change the model.
+- **Flakiness** is how often a test's first result differs from the run before. A test is
+  called flaky when it changed at least twice and in at least 30% of the runs. The
+  suggestion comes from simple code rules, not from AI.
+
+## Why this approach
+
+**Fit with existing tools.** The agent reads a JUnit XML report. The tests here use Selenium
+and Mocha, and the project includes pipelines for Jenkins, GitLab CI and GitHub Actions. Other
+tools that write JUnit reports could be connected, but the reruns and proposed updates are
+written for Mocha and would need changes.
+
+**Guardrails.**
+
+- A fixed rule labels clear network errors before any AI is used.
+- Labels with a confidence below 0.6 go to a person.
+- Reruns are limited by label, and a test that passed only on a rerun is never shown as a
+  clean pass.
+- Bug reports and test updates are drafts. Nothing is filed or applied automatically.
+- Code written by Claude runs only in a temporary copy, without the API key. Code that uses
+  files, programs or the network directly is not run. This is a simple word check, not a
+  full sandbox.
+- The API key stays on the server, and the panel only answers on your own computer.
+
+**Cost.** These are estimates for Claude Sonnet 5.5. The input was counted with the real
+prompts, and the length of the answers was assumed. The panel shows the cost of each use.
+
+| Action | API calls | Estimated cost |
+|---|---|---|
+| Full run with 3 or 4 failures | 2 | 1 to 2 cents |
+| Accuracy check | 1 | 2 to 3 cents |
+| Java conversion | 1 | about 1 cent or less |
+| Dry run, simulation, flaky tests, checking a fix | 0 | free |
+
+All failures of a run go to Claude in one call, so the cost grows with the number of
+failures, not with the number of tests.
+
+**Rollout plan.** Give the agent more to do only when the step before works well:
+
+1. **Suggest.** It only reads reports and suggests labels. People work as before.
+2. **Measure accuracy.** Compare its labels with what people decided.
+3. **Enable reruns.** Let it rerun the failures that may be glitches.
+4. **Draft bugs and fixes.** Let it write drafts. People still approve each one.
+
+**Current limits.**
+
+- It is a prototype with a made-up app, 8 tests and made-up history. It has not been tried on
+  a real project.
+- The accuracy check has only 10 made-up cases, so a good score is a hint, not proof.
+- A verified fix passed once. It can still be the wrong fix, for example if the app change
+  was a mistake.
+- The agent has not read the app's code. A suspected commit is a guess from the commit list.
+- The simulated run shows what a large run looks like. Its times and labels are invented, so
+  it says nothing about real speed or accuracy.
+- The Java demo covers one small test class, not a whole suite.
 
 ## Run in GitHub Actions
 
@@ -301,8 +383,9 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 
 | Path | Purpose |
 |---|---|
-| `app/server.js`, `app/public/` | The fake CAD part page |
-| `app/panel.js`, `app/panel.html` | The local control panel |
+| `app/server.js`, `app/public/index.html` | The fake CAD part page |
+| `app/panel.js` | The server side of the local control panel |
+| `app/panel.html`, `app/public/panel-ui/` | The page of the control panel, with its style, script and font |
 | `tests/` | The Selenium tests |
 | `agent.js` | The agent's main flow |
 | `lib/results.js`, `lib/history.js` | Read the test report and past runs |
@@ -312,6 +395,11 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/testcode.js`, `lib/propose.js` | Find a test's code and build the proposed diff |
 | `lib/reports.js` | Writes the summary and bug reports |
 | `lib/dashboard.js` | Builds `report.html` |
+| `lib/sandbox.js`, `lib/verify.js` | Run a changed test in a temporary copy |
+| `lib/flaky.js` | Flakiness scores and suggestions |
+| `lib/accuracy.js`, `lib/convert.js`, `scripts/task.js` | The accuracy check and the Java demo |
+| `lib/env.js`, `lib/disk.js` | Shared settings and the check for free disk space |
+| `fixtures/` | Made-up data: the simulated run, the accuracy cases and the sample Java test |
 | `recent-changes.json` | Made-up recent commits |
 | `scripts/test-summary.js` | Prints the test results for the GitHub Actions run page |
 | `.github/workflows/test-and-review.yml` | The GitHub Actions workflow |
