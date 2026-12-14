@@ -147,7 +147,7 @@ the Claude API.
 Where to find the results:
 
 - **Test results:** the pipeline's **Tests** tab.
-- **Summary, bug reports and proposals:** open the job and select **Browse** under
+- **Dashboard (`report.html`), summary, bug reports and proposals:** open the job and select **Browse** under
   **Job artifacts**. They are kept for 30 days.
 
 Without the key, the pipeline still runs, but most failures are labelled "unsure". The test
@@ -262,8 +262,9 @@ The node should show as connected in Jenkins after a few seconds.
 4. Select **Save**, then **Build Now**.
 
 The build should end as **unstable** (yellow), because some tests fail on purpose. Open it
-to see `summary.md`, the bug reports and the proposals under **Build Artifacts**, and the
-test results under **Test Result**.
+to see the results under **Build Artifacts**, and the test results under **Test Result**.
+Download `report.html` and open it from your computer, because Jenkins blocks the styling
+of pages it shows itself.
 
 Each build uses the API, like a local run. After changing a file, commit it before you
 build again.
