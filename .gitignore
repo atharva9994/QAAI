@@ -4,6 +4,7 @@ reports/
 
 # Written by the agent
 summary.md
+report.html
 bugs/
 proposals/
 decisions.jsonl

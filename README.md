@@ -33,6 +33,7 @@ All data is made up: the app, the commits, the test history and the bugs.
 
    | File | Content |
    |---|---|
+   | `report.html` | Dashboard: the whole run on one page. Open it in a browser |
    | `summary.md` | Manager summary with a READY or BLOCKED suggestion |
    | `bugs/` | One draft bug report per confirmed bug, in GitLab issue format |
    | `proposals/` | One suggested test update (diff) per expected change. Never applied automatically |
@@ -72,6 +73,13 @@ npm run agent:dry    # free: no API calls, writes to the dry-run folder
 npm run agent        # real run: uses the API, usually 2 small calls
 ```
 
+Open the dashboard in your browser:
+
+```powershell
+Start-Process report.html            # after a normal run
+Start-Process dry-run\report.html    # after a dry run
+```
+
 Use `agent:dry`, not `npm run agent --dry-run`. npm keeps that option for itself, and the
 agent would do a real run.
 
@@ -91,8 +99,10 @@ The workflow is in `.github/workflows/test-and-review.yml`. It runs on every pus
    - Name: `ANTHROPIC_API_KEY`
    - Secret: your Anthropic API key
 2. **Push to `main`**, or go to **Actions > Test and review > Run workflow**.
-3. **Open the run.** The summary page shows the test results and the manager summary. The
-   bug reports, proposals and other files are under **Artifacts** and are kept for 30 days.
+3. **Open the run.** The summary page shows the test results and the manager summary.
+   For the dashboard, download the file under **Artifacts**, unzip it and open
+   `report.html`. The artifact also has the bug reports, proposals and other files, and is
+   kept for 30 days.
 
 The run is green even when tests fail, because some fail on purpose. A warning on the run
 page tells you when that happens. A red run means something else broke, so read the log.
@@ -100,6 +110,24 @@ page tells you when that happens. A red run means something else broke, so read 
 Without the key, the workflow still runs, but most failures are labelled "unsure". The test
 history is kept in GitHub's cache. If the cache is cleared, it starts again from the sample
 data.
+
+### Publish the dashboard (off by default)
+
+The workflow can also publish `report.html` as a web page with GitHub Pages after each run.
+
+**Anyone on the internet can open the page, even if the repository is private.** For a
+private repository, GitHub Pages also needs a paid GitHub plan.
+
+To turn it on:
+
+1. Go to **Settings > Pages** and set **Source** to **GitHub Actions**.
+2. Go to **Settings > Secrets and variables > Actions > Variables > New repository
+   variable**. Name: `PUBLISH_REPORT`. Value: `true`.
+3. Run the workflow. The page's address is shown on the run page, in the
+   `publish-report` job.
+
+To stop publishing, delete the variable. The last page stays online until you unpublish it
+in **Settings > Pages**.
 
 ## Run in GitLab CI
 
@@ -272,6 +300,7 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/rerun.js` | Reruns one test by name |
 | `lib/testcode.js`, `lib/propose.js` | Find a test's code and build the proposed diff |
 | `lib/reports.js` | Writes the summary and bug reports |
+| `lib/dashboard.js` | Builds `report.html` |
 | `recent-changes.json` | Made-up recent commits |
 | `scripts/test-summary.js` | Prints the test results for the GitHub Actions run page |
 | `.github/workflows/test-and-review.yml` | The GitHub Actions workflow |

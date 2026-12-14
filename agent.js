@@ -4,6 +4,7 @@
 //   3. rerun the failures that may be glitches
 //   4. write the summary, draft bug reports, proposed test updates and decision log
 //   5. save the results to history.json
+//   6. write report.html, one page with all of the above
 // Run the tests first ("npm test") and keep the app running for the reruns.
 //
 // Option: --dry-run makes no Claude API calls, writes its output to the
@@ -22,6 +23,7 @@ const { classifyAll } = require('./lib/classify');
 const { listTests, rerun } = require('./lib/rerun');
 const { proposeUpdate } = require('./lib/propose');
 const { suggest, buildSummary, buildBugReport } = require('./lib/reports');
+const { buildDashboard } = require('./lib/dashboard');
 
 const RESULTS_FILE = path.join(__dirname, 'reports', 'results.xml');
 const CHANGES_FILE = path.join(__dirname, 'recent-changes.json');
@@ -124,6 +126,8 @@ async function main() {
   // 4. Write the outputs.
   emptyFolder(path.join(outputDir, 'bugs'), '.md');
   emptyFolder(path.join(outputDir, 'proposals'), '.diff');
+  const bugs = []; // the same texts, kept for report.html
+  const diffs = [];
   for (const [i, review] of reviews.entries()) {
     const failure = failures[i];
 
@@ -131,10 +135,9 @@ async function main() {
       review.output = `bugs/${fileName(failure.name)}.md`;
       const past = pastResults(history, failure.name).slice(-10);
       const commit = recentChanges.find((change) => change.id === review.suspectedCommit);
-      fs.writeFileSync(
-        path.join(outputDir, review.output),
-        buildBugReport(review, failure, past, run, commit)
-      );
+      const text = buildBugReport(review, failure, past, run, commit);
+      fs.writeFileSync(path.join(outputDir, review.output), text);
+      bugs.push({ test: failure.name, text });
     }
 
     if (review.group === 'test_update') {
@@ -144,6 +147,7 @@ async function main() {
       if (diff) {
         review.output = `proposals/${fileName(failure.name)}.diff`;
         fs.writeFileSync(path.join(outputDir, review.output), diff);
+        diffs.push({ test: failure.name, text: diff });
       } else {
         // Without a proposal, a person has to update the test.
         review.group = 'needs_person';
@@ -179,8 +183,16 @@ async function main() {
     saveHistory(HISTORY_FILE, history);
   }
 
+  // 6. Write the dashboard.
+  const dashboardFile = path.join(outputDir, 'report.html');
+  fs.writeFileSync(
+    dashboardFile,
+    buildDashboard({ run, tests, suite, bugs, diffs, pastRuns: history })
+  );
+
   console.log(`\n${summary}`);
   console.log(`Saved in: ${outputDir}`);
+  console.log(`Dashboard: ${dashboardFile}`);
 }
 
 main().catch((error) => {

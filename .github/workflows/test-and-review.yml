@@ -104,9 +104,41 @@ jobs:
           name: test-and-review
           retention-days: 30
           path: |
+            report.html
             summary.md
             bugs/
             proposals/
             decisions.jsonl
             reports/results.xml
             reports/app.log
+
+      # Off by default. See "Publish the dashboard" in the README.
+      - name: Prepare the web page
+        if: vars.PUBLISH_REPORT == 'true'
+        run: |
+          mkdir site
+          cp report.html site/index.html
+
+      - name: Upload the web page
+        if: vars.PUBLISH_REPORT == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Publishes report.html with GitHub Pages. Skipped unless the repository
+  # variable PUBLISH_REPORT is set to "true".
+  publish-report:
+    needs: test-and-review
+    if: vars.PUBLISH_REPORT == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write # lets GitHub Pages check where the page came from
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the page
+        id: publish
+        uses: actions/deploy-pages@v5
