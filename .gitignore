@@ -8,3 +8,6 @@ bugs/
 proposals/
 decisions.jsonl
 dry-run/
+
+# Test history kept by GitLab CI
+.ci-history/

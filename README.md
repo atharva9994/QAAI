@@ -81,6 +81,31 @@ To accept a proposed test update, check it first, then run:
 git apply proposals/part-page-saves-the-part.diff
 ```
 
+## Run in GitLab CI
+
+The pipeline is in `.gitlab-ci.yml`. It runs on every push to `main`, and each run uses
+the Claude API.
+
+1. **Add the API key before your first push.** In your GitLab project, go to
+   **Settings > CI/CD > Variables > Add variable**:
+   - Key: `ANTHROPIC_API_KEY`
+   - Value: your Anthropic API key
+   - Visibility: **Masked**, so it is hidden in job logs
+   - Protect variable: on. It is then only available on protected branches, such as `main`
+2. **Push to `main`**, or start a run from **Build > Pipelines > New pipeline**.
+3. **Open the pipeline.** It should end with an orange warning, because some tests fail on
+   purpose. A red result means something else broke, so read the job log.
+
+Where to find the results:
+
+- **Test results:** the pipeline's **Tests** tab.
+- **Summary, bug reports and proposals:** open the job and select **Browse** under
+  **Job artifacts**. They are kept for 30 days.
+
+Without the key, the pipeline still runs, but most failures are labelled "unsure". The test
+history is kept in GitLab's cache. If the cache is cleared, it starts again from the sample
+data.
+
 ## Run in Jenkins with Docker Desktop on Windows
 
 Two containers run on your computer: the Jenkins server, and an agent with Node and
@@ -228,5 +253,6 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/testcode.js`, `lib/propose.js` | Find a test's code and build the proposed diff |
 | `lib/reports.js` | Writes the summary and bug reports |
 | `recent-changes.json` | Made-up recent commits |
+| `.gitlab-ci.yml` | The GitLab CI pipeline |
 | `Jenkinsfile` | The Jenkins pipeline |
 | `jenkins/` | Docker files for Jenkins and its agent |

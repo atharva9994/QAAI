@@ -34,9 +34,12 @@ describe('Part page', function () {
       '--headless=new',
       '--remote-debugging-pipe'
     );
-    // Chrome's own sandbox does not work in a normal Docker container. The Jenkins
-    // agent image sets this variable. The tests only open our own local page.
-    if (process.env.CHROME_NO_SANDBOX) options.addArguments('--no-sandbox');
+    // In a normal Docker container, Chrome's own sandbox does not work and shared
+    // memory is small. Jenkins and GitLab CI set this variable to allow for that.
+    // The tests only open our own local page.
+    if (process.env.CHROME_NO_SANDBOX) {
+      options.addArguments('--no-sandbox', '--disable-dev-shm-usage');
+    }
     driver = await new Builder()
       .forBrowser('chrome')
       .setChromeOptions(options)

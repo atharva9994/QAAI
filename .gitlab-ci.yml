@@ -1,0 +1,68 @@
+# Runs the tests, then the run-and-review agent, and keeps the results.
+#
+# The API key is NOT in this file. Add it in GitLab as a masked CI/CD variable
+# named ANTHROPIC_API_KEY (see the README). GitLab passes it to the job.
+
+test-and-review:
+  image: node:20-bookworm
+
+  # Run only on the main branch, because every run uses the Claude API.
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+  variables:
+    ANTHROPIC_MODEL: claude-sonnet-5-5
+    BUILD_NUMBER: $CI_PIPELINE_IID # shown as the build in the reports
+    HISTORY_FILE: $CI_PROJECT_DIR/.ci-history/history.json
+    CHROME_NO_SANDBOX: "1" # Chrome's own sandbox does not work in this container
+
+  # Keep the test history between pipelines.
+  cache:
+    key: run-history
+    paths:
+      - .ci-history/
+    when: always
+
+  before_script:
+    # Install Chrome. Selenium downloads the matching chromedriver by itself.
+    - curl -fsSLo /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends /tmp/chrome.deb > /dev/null
+    - npm ci
+    # The first pipeline starts from the sample history in the repository.
+    - mkdir -p .ci-history reports
+    - '[ -f "$HISTORY_FILE" ] || cp history.json "$HISTORY_FILE"'
+
+  script:
+    # Start the app in the background and wait until it answers.
+    - node app/server.js > reports/app.log 2>&1 &
+    - |
+      for i in $(seq 30); do
+        curl -sf http://localhost:3000 > /dev/null && break
+        if [ "$i" = 30 ]; then echo "The app did not start:"; cat reports/app.log; exit 1; fi
+        sleep 1
+      done
+    # Remember a test failure, but carry on so the agent can review it.
+    - TESTS_FAILED=0
+    - npm test || TESTS_FAILED=1
+    - npm run agent
+    # Exit code 10 means "some tests failed".
+    - if [ "$TESTS_FAILED" = 1 ]; then exit 10; fi
+
+  # Failed tests give an orange warning instead of a failed pipeline.
+  # Any other problem, such as the agent stopping, still fails it.
+  allow_failure:
+    exit_codes: 10
+
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - summary.md
+      - bugs/
+      - proposals/
+      - decisions.jsonl
+      - reports/results.xml
+      - reports/app.log
+    reports:
+      junit: reports/results.xml # shown in the pipeline's "Tests" tab
