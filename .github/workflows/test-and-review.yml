@@ -64,11 +64,16 @@ jobs:
           cat reports/app.log
           exit 1
 
-      # Failed tests do not stop the job, so the agent can review them.
+      # Failed tests do not fail this step, so the agent can review them.
+      # They show as a yellow warning instead. If the tests crash and write no
+      # report, the agent step fails.
       - name: Run the tests
-        id: tests
-        continue-on-error: true
-        run: npm test
+        run: |
+          code=0
+          npm test || code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::warning title=Some tests failed::The tests ended with exit code $code. See the run summary."
+          fi
 
       - name: Run the agent
         env:
@@ -85,9 +90,6 @@ jobs:
       - name: Show the results on the run page
         if: always()
         run: |
-          if [ "${{ steps.tests.outcome }}" = "failure" ]; then
-            echo "::warning::Some tests failed. See the run summary."
-          fi
           node scripts/test-summary.js >> "$GITHUB_STEP_SUMMARY"
           if [ -f summary.md ]; then
             echo "" >> "$GITHUB_STEP_SUMMARY"
