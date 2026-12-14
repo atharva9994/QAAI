@@ -1,6 +1,7 @@
 // A tiny fake "CAD part" app. All data is made up.
 const path = require('path');
 const express = require('express');
+const { createPanel } = require('./panel');
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -27,7 +28,12 @@ app.get('/api/part', (req, res) => {
   res.json({ name: part.name, massKg: calculateMassKg(part) });
 });
 
-app.listen(PORT, (error) => {
+// The local control panel, which runs the tests and the agent.
+app.use('/panel', createPanel(PORT));
+
+// 127.0.0.1 means only this computer can connect, not others on the network.
+app.listen(PORT, '127.0.0.1', (error) => {
   if (error) throw error; // for example, the port is already in use
   console.log(`CAD part app running at http://localhost:${PORT}`);
+  console.log(`Control panel at http://localhost:${PORT}/panel`);
 });

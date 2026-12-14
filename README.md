@@ -89,6 +89,15 @@ To accept a proposed test update, check it first, then run:
 git apply proposals/part-page-saves-the-part.diff
 ```
 
+### Use the control panel instead
+
+With the app running, open <http://localhost:3000/panel> and select **Run tests and agent**.
+The page shows each step as it happens and then the dashboard. Tick **Dry run** to make no
+API calls. Only one run can go on at a time.
+
+The app only accepts connections from your own computer, and the API key is never sent to
+the page.
+
 ## Run in GitHub Actions
 
 The workflow is in `.github/workflows/test-and-review.yml`. It runs on every push to
@@ -292,7 +301,8 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 
 | Path | Purpose |
 |---|---|
-| `app/` | The fake CAD part page |
+| `app/server.js`, `app/public/` | The fake CAD part page |
+| `app/panel.js`, `app/panel.html` | The local control panel |
 | `tests/` | The Selenium tests |
 | `agent.js` | The agent's main flow |
 | `lib/results.js`, `lib/history.js` | Read the test report and past runs |

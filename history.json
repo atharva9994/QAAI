@@ -227,5 +227,40 @@
         "error": "connect ECONNREFUSED 127.0.0.1:5999"
       }
     }
+  },
+  {
+    "runId": "2026-12-14T17:35:08",
+    "date": "2026-12-14",
+    "build": "local",
+    "results": {
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "failed",
+        "error": "no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\"//button[text()='Save']\"}\n  (Session info: chrome=159.0.8154.58)"
+      },
+      "Part page shows the correct mass": {
+        "status": "failed",
+        "error": "Expected mass 7.85 but got 0"
+      },
+      "Part page shows the preview": {
+        "status": "passed_on_rerun",
+        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1524ms"
+      },
+      "Part page reaches the material service": {
+        "status": "failed",
+        "error": "connect ECONNREFUSED 127.0.0.1:5999"
+      }
+    }
   }
 ]

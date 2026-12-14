@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run and review</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f6f6f5; --card: #ffffff; --ink: #191919; --soft: #666666; --line: #e7e7e7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --page: #101010; --card: #191919; --ink: #efefef; --soft: #9c9c9c; --line: #303030; }
+    }
+    body {
+      margin: 0 auto; padding: 32px 20px; max-width: 1040px;
+      background: var(--page); color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    h1 { font-size: 22px; margin: 0 0 16px; }
+    h2 { font-size: 18px; margin: 0 0 8px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin-bottom: 16px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+    button {
+      font: inherit; font-weight: 600; padding: 10px 20px; cursor: pointer;
+      background: var(--ink); color: var(--card); border: 0; border-radius: 6px;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .soft { color: var(--soft); font-size: 13px; }
+    #step { font-weight: 600; margin: 0 0 16px; }
+    ul { list-style: none; margin: 0 0 20px; padding: 0; }
+    li { padding: 3px 0; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 8px 14px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--soft); font-size: 13px; }
+    iframe { width: 100%; height: 600px; border: 0; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Run and review</h1>
+
+  <div class="card">
+    <div class="controls">
+      <button id="run" type="button">Run tests and agent</button>
+      <label><input id="dry" type="checkbox"> Dry run (no API cost)</label>
+    </div>
+    <p id="message" class="soft" role="alert"></p>
+  </div>
+
+  <div class="card" id="progress" hidden>
+    <p id="step" role="status"></p>
+    <h2>Tests</h2>
+    <ul id="tests"></ul>
+    <div id="failures" hidden>
+      <h2>Agent review</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Test</th><th>Label</th><th>Decided by</th><th>Reruns</th><th>Result</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="report" hidden>
+    <p id="report-note" class="soft"></p>
+    <!-- The sandbox stops the report from running any scripts. -->
+    <iframe title="Test run report" sandbox="allow-same-origin"></iframe>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const frame = document.querySelector('iframe');
+    let timer;
+
+    // Adds an element with plain text. Never inserts HTML, so test names
+    // and error messages cannot change the page.
+    function add(parent, tag, text) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    function showReport(kind, note) {
+      byId('report-note').textContent = note;
+      byId('report').hidden = false;
+      frame.src = `/panel/report/${kind}?t=${Date.now()}`; // the time avoids an old copy
+    }
+
+    // Make the frame as tall as the report, so there is only one scroll bar.
+    function fitFrame() {
+      const page = frame.contentDocument?.documentElement;
+      if (!page) return;
+      frame.style.height = '0';
+      frame.style.height = `${page.scrollHeight}px`;
+    }
+    frame.onload = fitFrame;
+    window.onresize = fitFrame;
+
+    function show(run) {
+      const running = run.state === 'running';
+      byId('run').disabled = running;
+      byId('dry').disabled = running;
+      byId('progress').hidden = run.state === 'idle';
+      if (run.state === 'idle') return;
+
+      const icon = { running: '⏳', done: '✓', failed: '✕' }[run.state];
+      const verdict = run.state === 'done' ? `: ${run.verdict}` : '';
+      const dry = run.dryRun ? ' (dry run)' : '';
+      const step = `${icon} ${run.step}${verdict}${dry}`;
+      // Only change the text when it is different, so screen readers do not repeat it.
+      if (byId('step').textContent !== step) byId('step').textContent = step;
+
+      byId('tests').replaceChildren();
+      for (const test of run.tests) {
+        add(byId('tests'), 'li', `${test.passed ? '✓' : '✕'} ${test.name}${test.passed ? '' : ' (failed)'}`);
+      }
+
+      const table = document.querySelector('#failures tbody');
+      byId('failures').hidden = run.failures.length === 0;
+      table.replaceChildren();
+      for (const failure of run.failures) {
+        const row = add(table, 'tr', '');
+        add(row, 'td', failure.test);
+        add(row, 'td', failure.label.replace('_', ' '));
+        add(row, 'td', `${failure.decidedBy}, ${failure.confidence.toFixed(2)}`);
+        add(row, 'td', failure.reruns.join(', ') || 'none');
+        add(row, 'td', failure.result || '…');
+      }
+    }
+
+    // Asks the server for the progress, and asks again while a run is going on.
+    async function refresh(firstTime) {
+      clearTimeout(timer);
+      try {
+        const run = await (await fetch('/panel/status')).json();
+        show(run);
+        byId('message').textContent = '';
+        if (run.state === 'running') {
+          byId('report').hidden = true;
+          timer = setTimeout(refresh, 700);
+        } else if (run.state === 'done') {
+          showReport(run.dryRun ? 'dry' : 'real', '');
+        } else if (firstTime && run.hasLastReport) {
+          showReport('real', 'Report from the last normal run:');
+        }
+      } catch {
+        byId('message').textContent = 'The app is not answering. Is "npm start" still running?';
+        timer = setTimeout(refresh, 3000);
+      }
+    }
+
+    byId('run').onclick = async () => {
+      byId('run').disabled = true; // at once, so a double click cannot start two runs
+      let error = '';
+      try {
+        const response = await fetch('/panel/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dryRun: byId('dry').checked }),
+        });
+        if (!response.ok) error = (await response.json()).error;
+      } catch {
+        error = 'The app is not answering. Is "npm start" still running?';
+      }
+      await refresh();
+      if (error) byId('message').textContent = error;
+    };
+
+    refresh(true);
+  </script>
+</body>
+</html>

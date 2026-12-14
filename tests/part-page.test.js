@@ -1,7 +1,10 @@
 // Selenium tests for the part page. Start the app first with "npm start".
 // Keep test names unique: a single test can be rerun by name with --grep.
 const assert = require('assert');
+const fs = require('fs');
 const http = require('http');
+const os = require('os');
+const path = require('path');
 const { Builder, By, until } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 
@@ -23,16 +26,22 @@ function getStatusCode(url) {
 
 describe('Part page', function () {
   let driver;
+  let chromeFolder;
 
   // Open one headless Chrome for all tests. The longer timeout allows for
   // Selenium downloading a matching chromedriver on the first run.
   before(async function () {
     this.timeout(120000);
+    // Use our own temporary folder for Chrome's data, so we can delete it afterwards.
+    // Otherwise Chrome leaves several megabytes behind after every run.
+    chromeFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'part-page-chrome-'));
+
     // The pipe option hides Chrome's "DevTools listening" line: Chrome then talks
     // to chromedriver through a pipe instead of opening a debugging port.
     const options = new chrome.Options().addArguments(
       '--headless=new',
-      '--remote-debugging-pipe'
+      '--remote-debugging-pipe',
+      `--user-data-dir=${chromeFolder}`
     );
     // In a normal Docker container, Chrome's own sandbox does not work and shared
     // memory is small. Jenkins and GitLab CI set this variable to allow for that.
@@ -48,6 +57,10 @@ describe('Part page', function () {
 
   after(async function () {
     if (driver) await driver.quit();
+    // Chrome may hold on to its files for a moment after closing, so try a few times.
+    if (chromeFolder) {
+      fs.rmSync(chromeFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    }
   });
 
   // Reload the page before every test so tests do not affect each other.

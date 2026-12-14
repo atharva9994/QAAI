@@ -31,6 +31,14 @@ const CHANGES_FILE = path.join(__dirname, 'recent-changes.json');
 const HISTORY_FILE = process.env.HISTORY_FILE || path.join(__dirname, 'history.json');
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 
+// Tells the control panel what is happening. Does nothing when the agent
+// is started from a terminal, because then there is no one to send to.
+function sendProgress(message) {
+  if (!process.send) return Promise.resolve();
+  // Wait until it is sent, because a rerun blocks this process.
+  return new Promise((resolve) => process.send(message, resolve));
+}
+
 // "Part page saves the part" -> "part-page-saves-the-part"
 function fileName(testName) {
   return testName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -79,7 +87,12 @@ async function main() {
     throw new Error('reports/results.xml not found. Run "npm test" first.');
   }
   const { runId, tests } = readResults(RESULTS_FILE);
-  if (tests.length === 0) throw new Error('The test report contains no tests.');
+  if (tests.length === 0) {
+    throw new Error(
+      'The test report is empty. Chrome may not have started, or the disk may be full. ' +
+        'Run "npm test" to see why.'
+    );
+  }
   const recentChanges = JSON.parse(fs.readFileSync(CHANGES_FILE, 'utf8'));
   const suite = listTests();
   const notRun = suite.filter((name) => !tests.some((test) => test.name === name));
@@ -90,26 +103,38 @@ async function main() {
   // 2. Label the failures.
   const failures = tests.filter((test) => !test.passed);
   console.log(`Read ${tests.length} results: ${failures.length} failed.`);
+  await sendProgress({ type: 'step', text: 'Labelling the failures' });
   const decisions = await classifyAll(failures, {
     history, recentChanges, model: MODEL, dryRun,
   });
 
+  for (const [i, { label, decidedBy, confidence }] of decisions.entries()) {
+    await sendProgress({ type: 'label', test: failures[i].name, label, decidedBy, confidence });
+  }
+
   // 3. Rerun where the label allows it.
-  const reviews = failures.map((failure, i) => {
+  await sendProgress({ type: 'step', text: 'Rerunning possible glitches' });
+  const reviews = [];
+  for (const [i, failure] of failures.entries()) {
     // A failed setup step is reported under its own name and cannot be rerun.
     const isTest = suite.includes(failure.name);
     console.log(`Reviewing "${failure.name}": ${decisions[i].label}`);
-    const attempts = isTest ? rerun(failure.name, decisions[i].label) : [];
+    const onAttempt = (attempt, outcome) =>
+      sendProgress({ type: 'rerun', test: failure.name, attempt, outcome });
+    const attempts = isTest ? await rerun(failure.name, decisions[i].label, onAttempt) : [];
     if (attempts.length > 0) {
       console.log(`  reruns: ${attempts.map((attempt) => attempt.outcome).join(', ')}`);
     }
-    return {
+    reviews.push({
       test: failure.name,
+      title: failure.title,
+      isSetup: !isTest,
       ...decisions[i],
       reruns: attempts.map((attempt) => attempt.outcome),
       ...decideResult(decisions[i].label, attempts),
-    };
-  });
+    });
+    await sendProgress({ type: 'result', test: failure.name, result: reviews[i].result });
+  }
 
   const run = {
     runId,
@@ -124,6 +149,7 @@ async function main() {
   };
 
   // 4. Write the outputs.
+  await sendProgress({ type: 'step', text: 'Writing the reports' });
   emptyFolder(path.join(outputDir, 'bugs'), '.md');
   emptyFolder(path.join(outputDir, 'proposals'), '.diff');
   const bugs = []; // the same texts, kept for report.html
@@ -190,6 +216,7 @@ async function main() {
     buildDashboard({ run, tests, suite, bugs, diffs, pastRuns: history })
   );
 
+  await sendProgress({ type: 'verdict', verdict: suggest(run).verdict });
   console.log(`\n${summary}`);
   console.log(`Saved in: ${outputDir}`);
   console.log(`Dashboard: ${dashboardFile}`);
