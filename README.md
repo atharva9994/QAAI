@@ -81,6 +81,26 @@ To accept a proposed test update, check it first, then run:
 git apply proposals/part-page-saves-the-part.diff
 ```
 
+## Run in GitHub Actions
+
+The workflow is in `.github/workflows/test-and-review.yml`. It runs on every push to
+`main`, and each run uses the Claude API.
+
+1. **Add the API key.** In your GitHub repository, go to **Settings > Secrets and variables >
+   Actions > New repository secret**:
+   - Name: `ANTHROPIC_API_KEY`
+   - Secret: your Anthropic API key
+2. **Push to `main`**, or go to **Actions > Test and review > Run workflow**.
+3. **Open the run.** The summary page shows the test results and the manager summary. The
+   bug reports, proposals and other files are under **Artifacts** and are kept for 30 days.
+
+The run is green even when tests fail, because some fail on purpose. A warning on the run
+page tells you when that happens. A red run means something else broke, so read the log.
+
+Without the key, the workflow still runs, but most failures are labelled "unsure". The test
+history is kept in GitHub's cache. If the cache is cleared, it starts again from the sample
+data.
+
 ## Run in GitLab CI
 
 The pipeline is in `.gitlab-ci.yml`. It runs on every push to `main`, and each run uses
@@ -253,6 +273,8 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/testcode.js`, `lib/propose.js` | Find a test's code and build the proposed diff |
 | `lib/reports.js` | Writes the summary and bug reports |
 | `recent-changes.json` | Made-up recent commits |
+| `scripts/test-summary.js` | Prints the test results for the GitHub Actions run page |
+| `.github/workflows/test-and-review.yml` | The GitHub Actions workflow |
 | `.gitlab-ci.yml` | The GitLab CI pipeline |
 | `Jenkinsfile` | The Jenkins pipeline |
 | `jenkins/` | Docker files for Jenkins and its agent |

@@ -1,0 +1,110 @@
+# Runs the tests, then the run-and-review agent, and keeps the results.
+#
+# The API key is NOT in this file. Add it in GitHub as a repository secret
+# named ANTHROPIC_API_KEY (see the README).
+name: Test and review
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: read # the job only needs to read the code
+
+# Run one at a time, so runs do not overwrite each other's test history.
+concurrency: test-and-review
+
+jobs:
+  test-and-review:
+    runs-on: ubuntu-24.04 # this image already includes Google Chrome
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_MODEL: claude-sonnet-5-5
+      BUILD_NUMBER: ${{ github.run_number }} # shown as the build in the reports
+      HISTORY_FILE: ${{ github.workspace }}/.ci-history/history.json
+      CHROME_NO_SANDBOX: "1"
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Check Chrome
+        run: google-chrome --version
+
+      - name: Install packages
+        run: npm ci
+
+      # A cache entry cannot be changed, so each run saves a new one
+      # and the next run starts from the newest.
+      - name: Get the test history
+        uses: actions/cache/restore@v6
+        with:
+          path: .ci-history
+          key: run-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: run-history-
+
+      - name: Start the app
+        run: |
+          mkdir -p reports .ci-history
+          # The first run starts from the sample history in the repository.
+          [ -f "$HISTORY_FILE" ] || cp history.json "$HISTORY_FILE"
+          node app/server.js > reports/app.log 2>&1 &
+          for i in $(seq 30); do
+            curl -sf http://localhost:3000 > /dev/null && exit 0
+            sleep 1
+          done
+          echo "The app did not start:"
+          cat reports/app.log
+          exit 1
+
+      # Failed tests do not stop the job, so the agent can review them.
+      - name: Run the tests
+        id: tests
+        continue-on-error: true
+        run: npm test
+
+      - name: Run the agent
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # only this step gets the key
+        run: npm run agent
+
+      - name: Save the test history
+        uses: actions/cache/save@v6
+        with:
+          path: .ci-history
+          key: run-history-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # From here on, steps also run if something above failed.
+      - name: Show the results on the run page
+        if: always()
+        run: |
+          if [ "${{ steps.tests.outcome }}" = "failure" ]; then
+            echo "::warning::Some tests failed. See the run summary."
+          fi
+          node scripts/test-summary.js >> "$GITHUB_STEP_SUMMARY"
+          if [ -f summary.md ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            # Turn links into plain text, because the files are in the artifact.
+            sed -E 's/\[([^]]+)\]\([^)]+\)/\1/g' summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Save the result files
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-and-review
+          retention-days: 30
+          path: |
+            summary.md
+            bugs/
+            proposals/
+            decisions.jsonl
+            reports/results.xml
+            reports/app.log

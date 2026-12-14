@@ -9,5 +9,5 @@ proposals/
 decisions.jsonl
 dry-run/
 
-# Test history kept by GitLab CI
+# Test history kept by GitLab CI and GitHub Actions
 .ci-history/
