@@ -499,6 +499,8 @@ function failureCard(failure) {
       make('p', 'soft', 'Not applied. Lines with - are removed, lines with + are added.'),
       make('pre', 'diff', ...lines)
     ));
+    // A verified fix can go to review as a merge request (see merge-request.js).
+    if (shownKind && failure.fix?.verified) inside.append(mergeRequestBox(failure));
   }
   if (shownKind) inside.append(investigationBox(failure)); // see investigate.js
   return make('details', 'card failure', summary, inside);

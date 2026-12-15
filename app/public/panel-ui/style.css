@@ -394,3 +394,14 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 
 .document h5 { margin-top: 14px; font-size: 13px; }
 .failure .shared { margin-bottom: 4px; padding: 8px 12px; background: var(--raised); border-left: 3px solid var(--accent); border-radius: 6px; font-size: 14px; }
+
+/* Send a verified fix for review as a merge request */
+.merge-request { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; }
+.merge-request .action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.merge-request .opened { display: flex; align-items: flex-start; gap: 8px; }
+.merge-request .opened code, .merge-request .preview code { overflow-wrap: anywhere; }
+.merge-request .preview { display: grid; gap: 8px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; }
+.merge-request .preview dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 14px; }
+.merge-request .preview dt { color: var(--soft); }
+.merge-request .preview dd { margin: 0; min-width: 0; }
+.merge-request .code-block { margin: 8px 0 0; padding: 10px 12px; background: var(--page); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; }

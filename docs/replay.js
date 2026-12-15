@@ -428,7 +428,7 @@ function diffView(diff) {
   const verified = diff.fix?.verified;
   return make('div', '',
     make('h3', '', 'Proposed test update'),
-    make('p', 'soft', `${diff.fix?.note || ''} Not applied: a person reviews it.`),
+    make('p', 'soft', `${diff.fix?.note || ''} In the app, one click opens it as a draft merge request in GitLab for a person to review.`),
     make('div', 'diff-box',
       make('div', 'diff-head', make('code', '', file),
         diff.fix ? make('span', `stamp ${verified ? 'ok' : 'no'}`, verified ? '✓ Fix verified' : '✕ Fix not verified') : null),

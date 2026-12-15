@@ -10,6 +10,7 @@ const { checkDiskSpace } = require('../lib/disk');
 const { loadHistory } = require('../lib/history');
 const { flakyReport } = require('../lib/flaky');
 const { groupFailures } = require('../lib/groups');
+const { openMergeRequest, configured: gitlabReady } = require('../lib/merge-request');
 
 const ROOT = path.join(__dirname, '..');
 const RESULTS_FILE = path.join(ROOT, 'reports', 'results.xml');
@@ -278,6 +279,46 @@ function createPanel(port) {
     }
     startInvestigation(test, from, req.body.dryRun, appUrl);
     res.status(202).json({ started: true });
+  });
+
+  // Merge requests for verified test fixes (see lib/merge-request.js). The agent opens
+  // a draft in GitLab; a person reviews and merges it there.
+  const MR_FILE = path.join(ROOT, 'merge-requests.json');
+  const openedMergeRequests = () => (fs.existsSync(MR_FILE) ? JSON.parse(fs.readFileSync(MR_FILE, 'utf8')) : []);
+  let opening = false;
+
+  panel.get('/merge-requests', (req, res) => {
+    res.json({ configured: gitlabReady(), opened: openedMergeRequests() });
+  });
+
+  panel.post('/merge-request', express.json(), checkStart, async (req, res) => {
+    const { test, kind, dryRun } = req.body;
+    if (typeof test !== 'string' || test.length > 300 || !Object.hasOwn(FOLDERS, kind)) {
+      return res.status(400).json({ error: 'Say which fix to send' });
+    }
+    if (opening) return res.status(409).json({ error: 'A merge request is being opened' });
+    const folder = FOLDERS[kind];
+    const runFile = path.join(folder, 'run.json');
+    if (!fs.existsSync(runFile)) return res.status(404).json({ error: 'Run the agent first' });
+    const runId = JSON.parse(fs.readFileSync(runFile, 'utf8')).runId;
+    // One merge request per fix and run, so a second click shows the first one.
+    const earlier = openedMergeRequests().find((mr) => mr.runId === runId && mr.test === test);
+    if (earlier && !dryRun) return res.json({ ...earlier, alreadyOpen: true });
+
+    opening = true;
+    try {
+      const result = await openMergeRequest({ folder, test, dryRun: dryRun || kind !== 'real' });
+      if (!result.preview) {
+        const record = { time: new Date().toISOString(), runId, test, url: result.url, iid: result.iid, branch: result.branch };
+        fs.writeFileSync(MR_FILE, JSON.stringify([...openedMergeRequests(), record], null, 2) + '\n');
+        fs.appendFileSync(path.join(folder, 'decisions.jsonl'), JSON.stringify({ ...record, type: 'merge_request' }) + '\n');
+      }
+      res.json(result);
+    } catch (error) {
+      res.status(502).json({ error: error.message });
+    } finally {
+      opening = false;
+    }
   });
 
   panel.post('/run', express.json(), checkStart, (req, res) => {

@@ -30,10 +30,10 @@ That sorting is slow and repetitive, and real bugs wait while it happens.
 4. **Outputs.** The agent writes:
    - a READY or BLOCKED suggestion;
    - one bug draft per cause (with steps, expected and actual results, logs, the suspected commit, and the request and response for API bugs);
-   - a test fix that it has already checked in a temporary copy.
+   - a test fix that it has already checked in a temporary copy. One click sends it to GitLab as a **draft merge request** for a person to review and merge.
 5. **Investigate (on request).** Claude chooses up to 6 steps itself (rerun, read the test, look at the screenshot, check commits, try a fix in a copy), says why for each, and stops when it is sure.
 
-Nothing is filed, merged or changed automatically. A real run costs about 2 cents of API use. An investigation costs about 1.5 cents.
+Nothing is filed, merged or changed automatically. A merge request is opened only when a person clicks, and only a person merges it. A real run costs about 2 cents of API use. An investigation costs about 1.5 cents.
 
 ## Tech stack
 
@@ -58,7 +58,7 @@ Then open <http://localhost:3000/panel>, turn on **Dry run** and select **Run**.
 ## What it doesn't do yet
 
 - It has only been tried on the demo app, with 11 tests and made-up history. It has not been tried on a real project.
-- It writes drafts only. Filing issues in a bug tracker and opening merge requests are planned, and it starts read-only.
+- Bug reports are drafts: filing them in a bug tracker is planned. Test fixes can already go to GitLab as draft merge requests.
 - It has not read the app's code. A suspected commit is a guess from the commit list.
 - The time saved is an estimate (10 minutes per failure, assumed), not a measurement.
 
@@ -165,7 +165,31 @@ Start-Process dry-run\report.html    # after a dry run
 Use `agent:dry`, not `npm run agent --dry-run`. npm keeps that option for itself, and the
 agent would do a real run.
 
-To accept a proposed test update, check it first, then run:
+### Send a test fix for review (GitLab merge request)
+
+A verified test fix has an **Open merge request** button in the panel. It works the way a teammate would:
+
+1. It creates a new branch, for example `agent/fix-part-page-saves-the-part-…`.
+2. It commits the test change there. The fix is applied to the file as it is on `main` now; if that file
+   changed since the run, it stops and asks for a new run.
+3. It opens a **Draft** merge request with the reason, the label and confidence, the check result and the diff.
+
+CI runs on the merge request, and a person reviews and merges it in GitLab. The agent never merges, and
+`main` and your local files do not change. Only verified fixes get the button, and each fix gets one merge
+request per run.
+
+To turn it on, add to `.env` (see `.env.example`):
+
+```
+GITLAB_TOKEN=...                       # project access token, role Developer, scope "api"
+GITLAB_PROJECT=your-group/your-project
+```
+
+The token stays on the server and is never sent to the page. Without a token, or with **Dry run** on, the
+button shows a preview of exactly what it would send, and nothing goes to GitLab. Each merge request is
+logged in `decisions.jsonl`.
+
+To apply a fix by hand instead, check it first, then run:
 
 ```powershell
 git apply proposals/part-page-saves-the-part.diff
@@ -493,6 +517,7 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/groups.js`, `lib/names.js` | Group failures with the same cause, and make file names from test names |
 | `lib/accuracy.js`, `scripts/task.js` | The accuracy check |
 | `lib/investigate.js`, `scripts/investigate.js` | The Investigate button: the tools, the step limit and the log |
+| `lib/merge-request.js`, `app/public/panel-ui/merge-request.js` | The Open merge request button: a draft merge request in GitLab for a verified fix |
 | `lib/env.js`, `lib/disk.js` | Shared settings and the check for free disk space |
 | `fixtures/` | Made-up data: the simulated run and the accuracy cases |
 | `recent-changes.json` | Made-up recent commits |

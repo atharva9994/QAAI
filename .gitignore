@@ -12,6 +12,7 @@ run.json
 accuracy.json
 conversion.json
 investigations.json
+merge-requests.json
 dry-run/
 screenshots/
 api-exchanges/
