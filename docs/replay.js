@@ -3,8 +3,10 @@
 
 const REPO_URL = 'https://github.com/atharva9994/QAAI';
 const VIDEO_URL = ''; // optional: put a video file in docs/ and its name here, for example 'demo.mp4'
+const MINUTES_PER_FAILURE = 10; // assumed time for a person to triage one failure by hand
 
 const D = window.REPLAY;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const MAX_RERUNS = { environment: 3, flaky: 3, real_bug: 1 };
 const STATUS = {
   passed: { icon: '✓', text: 'Passed' },
@@ -15,19 +17,51 @@ const STATUS = {
   running: { icon: '', text: 'Running' },
   not_run: { icon: '–', text: 'Did not run' },
 };
+const LANES = [
+  { label: 'real_bug', name: 'Bug' },
+  { label: 'flaky', name: 'Flaky' },
+  { label: 'expected_change', name: 'Test update' },
+  { label: 'environment', name: 'Environment' },
+];
+if (D.reviews.some((r) => r.label === 'unsure')) LANES.push({ label: 'unsure', name: 'Unsure' });
+
+// Simple line icons (24 x 24).
+const ICONS = {
+  tests: 'M5 4h14v16H5zM9 9l2 2 4-4M9 15h6',
+  rule: 'M4 6h16M4 12h10M4 18h6M15 17l2 2 4-5',
+  claude: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
+  reruns: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
+  outcome: 'M4 6h16M4 12h16M4 18h16',
+  check_recent_commits: 'M3 12h6M15 12h6M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+  read_test_code: 'M9 7l-5 5 5 5M15 7l5 5-5 5',
+  view_screenshot: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
+  rerun_test: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
+  try_fix: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  finish: 'M6 21V4h11l-2 4 2 4H6',
+};
 const TOOL_WORDS = {
   rerun_test: 'Rerun the test',
   read_test_code: 'Read the test code',
   view_screenshot: 'Look at the screenshot',
   check_recent_commits: 'Check recent commits',
-  try_fix: 'Try a fix in a temporary copy',
+  try_fix: 'Try a fix in a copy',
 };
 
 const byId = (id) => document.getElementById(id);
 function make(tag, className = '', ...children) {
   const element = document.createElement(tag);
   if (className) element.className = className;
-  element.append(...children.filter((child) => child !== null && child !== undefined));
+  element.append(...children.filter((child) => child !== null && child !== undefined && child !== false));
+  return element;
+}
+function svg(name) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const element = document.createElementNS(NS, 'svg');
+  element.setAttribute('viewBox', '0 0 24 24');
+  element.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', ICONS[name]);
+  element.append(path);
   return element;
 }
 function icon(status) {
@@ -45,9 +79,15 @@ function confidenceBar(value) {
   return make('div', 'confidence', 'Confidence', make('span', 'bar', fill), value.toFixed(2));
 }
 const words = (label) => label.replace('_', ' ');
+// A label with a small confidence bar next to it.
+function labelConfidence(label, value) {
+  const fill = make('i');
+  fill.style.width = `${value * 100}%`;
+  const element = make('span', 'label-conf', make('span', '', words(label)), make('span', 'mini', fill), make('span', 'num', value.toFixed(2)));
+  element.title = `Confidence ${value.toFixed(2)}`;
+  return element;
+}
 const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, '0')}`;
-
-// "Part page saves the part" -> "saves the part", "Part API lists ..." -> "lists ..."
 const prefixes = ['Part page ', 'Part API '];
 const shortName = (name) => {
   const prefix = prefixes.find((p) => name.startsWith(p));
@@ -56,22 +96,116 @@ const shortName = (name) => {
 const isApi = (name) => D.tests.find((t) => t.name === name)?.api;
 const reviewOf = (test) => D.reviews.find((r) => r.test === test);
 const groupStatus = { needs_person: 'failed', passed_on_rerun: 'passed_on_rerun', test_update: 'test_update' };
+const isLane = (key) => LANES.some((l) => l.label === key);
 
-// ---------- Caption, pipeline, tests and feed ----------
+// While the final state is drawn at once, nothing moves.
+let instant = false;
+const still = () => instant || REDUCED.matches;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---------- Caption, progress and stages ----------
 
 function caption(html, playing = false) {
   const box = byId('caption');
   box.classList.toggle('playing', playing);
   box.firstElementChild.innerHTML = html; // only our own fixed texts
 }
-
+function progress(fraction) {
+  byId('replay-progress').style.width = `${Math.round(fraction * 100)}%`;
+}
+// Stages: 1 start, 2 tests, 3 triage, 4 reruns, 5 report, 6 done.
 function stage(number) {
-  [...byId('pipeline').children].forEach((li, i) => {
-    li.className = i + 1 < number ? 'done' : i + 1 === number ? 'active' : '';
+  document.querySelectorAll('[data-stage]').forEach((element) => {
+    const own = Number(element.dataset.stage);
+    element.classList.toggle('active', own === number);
+    element.classList.toggle('done', own < number);
   });
 }
 
-const testStatus = new Map(); // name -> status shown in the grid
+// ---------- The flow: each failed test as a chip moving to its lane ----------
+
+const slots = {}; // station or lane -> element that holds chips
+const chips = new Map(); // test -> chip
+const passed = {}; // station -> how many chips went through it
+
+function drawFlow() {
+  const station = (key, name, note, stageNumber) => {
+    slots[key] = make('div', 'slot');
+    const count = make('span', 'count', '0');
+    count.dataset.count = key;
+    const element = make('li', 'station',
+      make('div', 'station-head', make('span', 'station-icon', svg(key)), make('b', '', name), count),
+      make('small', '', note), slots[key]);
+    element.dataset.stage = stageNumber;
+    return element;
+  };
+  const lanes = LANES.map((lane) => {
+    slots[lane.label] = make('div', 'slot');
+    const count = make('span', 'count', '0');
+    count.dataset.count = lane.label;
+    return make('div', `lane lane-${lane.label}`, make('div', 'lane-head', make('b', '', lane.name), count), slots[lane.label]);
+  });
+  const outcome = make('div', 'outcome',
+    make('div', 'station-head', make('span', 'station-icon', svg('outcome')), make('b', '', 'Outcome'), make('small', '', 'one lane each')),
+    make('div', 'lanes', ...lanes));
+  outcome.dataset.stage = 5;
+  byId('flow').replaceChildren(
+    make('ol', 'stations',
+      station('tests', 'Tests', 'Failed checks', 2),
+      station('rule', 'Rules', 'Free, fixed checks', 3),
+      station('claude', 'Claude', 'One call for the rest', 3),
+      station('reruns', 'Reruns', 'Glitches only', 4)),
+    outcome);
+  chips.clear();
+  for (const key of Object.keys(passed)) delete passed[key];
+  counts();
+}
+
+function counts() {
+  document.querySelectorAll('[data-count]').forEach((element) => {
+    const key = element.dataset.count;
+    element.textContent = String(isLane(key) ? slots[key].children.length : passed[key] || 0);
+  });
+}
+
+function addChip(review) {
+  const name = make('span', 'chip-name', isApi(review.test) ? make('span', 'chip-api', 'API') : null, shortName(review.test));
+  const element = make('div', 'chip', name, make('span', 'chip-meta'));
+  element.title = review.test;
+  chips.set(review.test, element);
+  slots.tests.append(element);
+  passed.tests = (passed.tests || 0) + 1;
+  counts();
+  if (!still()) element.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+}
+
+// Moves a chip to another station, sliding from where it was (FLIP).
+function moveChip(test, key) {
+  const element = chips.get(test);
+  const first = element.getBoundingClientRect();
+  slots[key].append(element);
+  if (!isLane(key)) passed[key] = (passed[key] || 0) + 1;
+  counts();
+  if (still()) return;
+  const last = element.getBoundingClientRect();
+  const dx = first.left - last.left;
+  const dy = first.top - last.top;
+  if (!dx && !dy) return;
+  element.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+}
+
+function labelChip(review) {
+  const element = chips.get(review.test);
+  element.dataset.label = review.label;
+  element.querySelector('.chip-meta').replaceChildren(labelConfidence(review.label, review.confidence), make('span', 'dots'));
+}
+function rerunDot(review, outcome) {
+  chips.get(review.test).querySelector('.dots').append(make('i', outcome === 'passed' ? 'ok' : 'no'));
+}
+
+// ---------- Tests and feed ----------
+
+const testStatus = new Map();
 function drawTests() {
   const groups = [
     ['API tests', D.tests.filter((t) => t.api)],
@@ -100,7 +234,6 @@ function feed(text, { status, decidedBy, confidence } = {}) {
   const list = byId('feed');
   list.append(li);
   list.scrollTop = list.scrollHeight;
-  return li;
 }
 
 // ---------- The recorded run, as timed steps ----------
@@ -114,11 +247,15 @@ function timeline() {
   at(0, () => { stage(1); caption('<b>Start</b> · Opening the demo part page.', true); feed('Run started.'); });
   at(900, () => {
     stage(2);
-    caption(`<b>Run tests</b> · ${D.tests.length} checks: ${D.tests.length - api} click through the page in Chrome, ${api} call the API.`, true);
+    caption(`<b>Run tests</b> · ${D.tests.length} checks: ${D.tests.length - api} in Chrome, ${api} on the API. Each failure becomes a chip.`, true);
   });
   for (const test of D.tests) {
-    at(120, () => { testStatus.set(test.name, 'running'); drawTests(); });
-    at(260, () => { testStatus.set(test.name, test.passed ? 'passed' : 'failed'); drawTests(); });
+    at(110, () => { testStatus.set(test.name, 'running'); drawTests(); });
+    at(240, () => {
+      testStatus.set(test.name, test.passed ? 'passed' : 'failed');
+      drawTests();
+      if (!test.passed) addChip(reviewOf(test.name));
+    });
   }
   const failed = D.tests.filter((t) => !t.passed).length;
   at(500, () => feed(`Tests finished: ${D.tests.length - failed} passed, ${failed} failed.`));
@@ -131,28 +268,47 @@ function timeline() {
   const byRule = failures.filter((r) => r.decidedBy === 'rule');
   const byClaude = failures.filter((r) => r.decidedBy !== 'rule');
   for (const r of byRule) {
-    at(600, () => feed(`${shortName(r.test)} → ${words(r.label)}`, { decidedBy: r.decidedBy, confidence: r.confidence }));
+    at(650, () => {
+      moveChip(r.test, 'rule');
+      labelChip(r);
+      feed(`${shortName(r.test)} → ${words(r.label)}`, { decidedBy: r.decidedBy, confidence: r.confidence });
+    });
   }
-  if (byClaude.length) at(600, () => feed(`Asking Claude about ${byClaude.length} failures in one call…`, { status: 'running' }));
+  if (byClaude.length) {
+    at(700, () => {
+      byClaude.forEach((r) => moveChip(r.test, 'claude'));
+      feed(`Asking Claude about ${byClaude.length} failures in one call…`, { status: 'running' });
+    });
+  }
   for (const r of byClaude) {
-    at(700, () => feed(`${shortName(r.test)} → ${words(r.label)}`, { decidedBy: r.decidedBy, confidence: r.confidence }));
+    at(700, () => {
+      labelChip(r);
+      feed(`${shortName(r.test)} → ${words(r.label)}`, { decidedBy: r.decidedBy, confidence: r.confidence });
+    });
   }
 
   at(900, () => {
     stage(4);
-    caption('<b>Reruns</b> · Possible glitches are retried. A suspected bug is checked once more.', true);
+    caption('<b>Reruns</b> · Possible glitches are retried, a suspected bug is checked once more. Then each failure lands in its lane.', true);
   });
   for (const r of failures) {
+    if (r.reruns.length) at(450, () => moveChip(r.test, 'reruns'));
     r.reruns.forEach((outcome, i) => {
       const most = MAX_RERUNS[r.label] || r.reruns.length;
-      at(550, () => feed(`Rerun ${i + 1} of ${most}: ${outcome} (${shortName(r.test)})`, { status: outcome === 'passed' ? 'passed' : 'failed' }));
+      at(500, () => {
+        rerunDot(r, outcome);
+        feed(`Rerun ${i + 1} of ${most}: ${outcome} (${shortName(r.test)})`, { status: outcome === 'passed' ? 'passed' : 'failed' });
+      });
     });
-    at(r.reruns.length ? 350 : 250, () => feed(`${shortName(r.test)}: ${r.result}`));
+    at(r.reruns.length ? 450 : 350, () => {
+      moveChip(r.test, r.label);
+      feed(`${shortName(r.test)}: ${r.result}`);
+    });
   }
 
   at(900, () => {
     stage(5);
-    caption('<b>Report</b> · Writing bug drafts, and checking the proposed test fix in a temporary copy.', true);
+    caption('<b>Report</b> · One bug draft per cause, and the proposed test fix is checked in a temporary copy.', true);
     feed('Writing the summary and the drafts.');
   });
   for (const bug of D.bugs) {
@@ -161,7 +317,7 @@ function timeline() {
   }
   for (const diff of D.diffs) {
     at(700, () => feed(`Checking the proposed update in a temporary copy (${shortName(diff.test)})…`, { status: 'running' }));
-    at(1100, () => feed(`Proposed update: ${diff.fix?.verified ? 'fix verified' : 'fix not verified'} (${shortName(diff.test)})`, {
+    at(1000, () => feed(`Proposed update: ${diff.fix?.verified ? 'fix verified' : 'fix not verified'} (${shortName(diff.test)})`, {
       status: diff.fix?.verified ? 'passed' : 'failed',
     }));
   }
@@ -202,30 +358,81 @@ function problems() {
     : `${D.reviews.length} failures, each with its own cause`;
   return make('div', 'card problems', make('h3', '', title),
     make('ul', '', ...groups.map((g) => {
-      const status = groupStatus[reviewOf(g.tests[0])?.group] || 'failed';
-      return make('li', '', icon(status), make('b', '', `×${g.tests.length}`),
-        make('span', '', g.cause, make('small', 'soft', words(g.label))),
+      const review = reviewOf(g.tests[0]);
+      return make('li', '', icon(groupStatus[review?.group] || 'failed'), make('b', '', `×${g.tests.length}`),
+        make('span', '', g.cause, make('br'), review ? labelConfidence(g.label, review.confidence) : make('small', 'soft', words(g.label))),
         make('span', 'soft', g.tests.map(shortName).join(', ')));
     })));
 }
 
-function exchangeBlock(exchange) {
+// Request and response of an API test, with the part the error is about marked.
+function apiView(exchange, error = '') {
   const { request, response } = exchange;
-  const headers = Object.entries(request.headers || {}).map(([k, v]) => `\n${k}: ${v}`).join('');
-  const body = typeof response.body === 'string' ? response.body : JSON.stringify(response.body, null, 2);
-  return make('div', 'exchange',
-    make('div', '', make('h3', '', 'Request'), make('pre', '', `${request.method} ${request.url}${headers}`)),
-    make('div', '', make('h3', '', 'Response'), make('pre', '', `${response.status} ${response.statusText}\n\n${body}`)));
+  const url = new URL(request.url);
+  const headers = Object.entries(request.headers || {});
+  const status = response.status;
+  const requestSide = make('div', 'api-side',
+    make('h3', '', 'Request'),
+    make('div', 'api-line', make('span', 'method', request.method), make('code', 'path', url.pathname + url.search)),
+    make('small', 'soft', url.host),
+    headers.length ? make('div', 'api-headers', ...headers.map(([k, v]) => make('div', '', make('span', 'k', `${k}: `), make('span', '', v)))) : null);
+  const responseSide = make('div', 'api-side',
+    make('h3', '', 'Response'),
+    make('div', 'api-line', make('span', `status s${String(status)[0]}`, `${status} ${response.statusText}`),
+      response.contentType ? make('small', 'soft', response.contentType.split(';')[0]) : null),
+    jsonView(response.body, error));
+  return make('div', 'api', requestSide, make('span', 'api-arrow', '→'), responseSide);
 }
 
-function diffBlock(diff) {
-  const lines = diff.text.split('\n')
-    .filter((line) => line && !line.startsWith('====') && !/^(---|\+\+\+) /.test(line))
-    .map((line) => make('span', { '+': 'added', '-': 'removed', '@': 'place' }[line[0]] || '', line));
-  return make('div', '', make('h3', '', 'Proposed test update'),
-    make('p', '', diff.fix?.note || ''),
-    make('p', 'soft', 'Not applied. Lines with - are removed, lines with + are added.'),
-    make('pre', 'diff', ...lines));
+function jsonView(body, error) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return make('pre', 'json', typeof body === 'string' ? body : JSON.stringify(body, null, 2));
+  }
+  const entries = Object.entries(body);
+  const value = (v) => {
+    if (typeof v === 'string') return make('span', 'str', JSON.stringify(v));
+    if (typeof v === 'number' || typeof v === 'boolean' || v === null) return make('span', 'num', String(v));
+    return make('span', '', JSON.stringify(v));
+  };
+  const lines = entries.map(([k, v], i) => {
+    const marked = error.includes(k) || (typeof v === 'string' && error.includes(v));
+    const line = make('span', marked ? 'line marked' : 'line', '  ', make('span', 'key', JSON.stringify(k)), ': ', value(v), i < entries.length - 1 ? ',' : '');
+    if (marked) line.title = 'This is what the test complained about';
+    return line;
+  });
+  return make('pre', 'json', make('span', 'line', '{'), ...lines, make('span', 'line', '}'));
+}
+
+// The proposed test change as a red and green diff with line numbers.
+function diffView(diff) {
+  const lines = diff.text.split('\n');
+  const file = (lines.find((l) => l.startsWith('+++ ')) || '').replace(/^\+\+\+ (b\/)?/, '');
+  const rows = [];
+  let oldLine = 0;
+  let newLine = 0;
+  for (const line of lines) {
+    if (!line || line.startsWith('====') || /^(---|\+\+\+) /.test(line)) continue;
+    const hunk = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)/);
+    if (hunk) {
+      [oldLine, newLine] = [Number(hunk[1]), Number(hunk[2])];
+      rows.push(make('div', 'row hunk', make('span', 'code', `Line ${newLine}`)));
+      continue;
+    }
+    const sign = line[0];
+    const kind = { '+': 'added', '-': 'removed' }[sign] || 'same';
+    const before = kind === 'added' ? '' : String(oldLine++);
+    const after = kind === 'removed' ? '' : String(newLine++);
+    rows.push(make('div', `row ${kind}`, make('span', 'ln', before), make('span', 'ln', after),
+      make('span', 'sign', sign === ' ' ? '' : sign), make('span', 'code', line.slice(1))));
+  }
+  const verified = diff.fix?.verified;
+  return make('div', '',
+    make('h3', '', 'Proposed test update'),
+    make('p', 'soft', `${diff.fix?.note || ''} Not applied: a person reviews it.`),
+    make('div', 'diff-box',
+      make('div', 'diff-head', make('code', '', file),
+        diff.fix ? make('span', `stamp ${verified ? 'ok' : 'no'}`, verified ? '✓ Fix verified' : '✕ Fix not verified') : null),
+      make('div', 'diff', make('div', 'rows', ...rows))));
 }
 
 function bugBlock(bug, test) {
@@ -238,40 +445,78 @@ function bugBlock(bug, test) {
     make('details', 'fold', make('summary', '', 'Show draft'), doc));
 }
 
-// The recorded investigation, shown step by step when asked.
+// Claude's investigation as a chain of steps. Hover or tap a step to see why.
 function investigationBlock(record) {
-  const list = make('ol', 'steps');
+  const c = record.conclusion;
+  const chain = make('ol', 'chain');
+  chain.style.setProperty('--n', record.steps.length + 1);
+  const detail = make('p', 'chain-detail', 'Hover or tap a step to see why Claude chose it.');
+  detail.setAttribute('aria-live', 'polite');
   const end = make('div', '');
   const button = make('button', 'secondary', '▶ Replay investigation');
   button.type = 'button';
-  const c = record.conclusion;
   const cost = `$${(record.api?.costUsd || 0).toFixed(3)}`;
+
+  const select = (index) => {
+    chain.querySelectorAll('.node').forEach((node, i) => node.classList.toggle('selected', i === index));
+    const step = record.steps[index];
+    if (!step) {
+      detail.replaceChildren(make('b', '', `Conclusion: ${words(c.label)}`), ` · confidence ${c.confidence.toFixed(2)}. A person decides.`);
+      return;
+    }
+    detail.replaceChildren(make('b', '', `Step ${step.number}: ${TOOL_WORDS[step.tool] || step.tool}.`),
+      ` Why: ${step.why} `, make('span', 'soft', `→ ${step.outcome}`));
+  };
+  const node = (index, iconName, label, extra) => {
+    const final = index === record.steps.length;
+    const nodeButton = make('button', `node ${final ? 'final' : ''}`, svg(iconName), final ? null : make('span', 'step-no', String(index + 1)));
+    nodeButton.type = 'button';
+    nodeButton.setAttribute('aria-label', final ? `Conclusion: ${label}` : `Step ${index + 1}: ${label}`);
+    nodeButton.title = final ? `${words(c.label)}, confidence ${c.confidence.toFixed(2)}` : `Why: ${record.steps[index].why}`;
+    nodeButton.onmouseenter = () => select(index);
+    nodeButton.onfocus = () => select(index);
+    nodeButton.onclick = () => select(index);
+    return make('li', 'link', nodeButton, make('span', 'node-label', label), extra);
+  };
+  const stepNode = (i) => {
+    const tool = record.steps[i].tool;
+    return node(i, tool in ICONS ? tool : 'finish', TOOL_WORDS[tool] || tool);
+  };
+  const endNode = () => node(record.steps.length, 'finish', 'Conclusion', labelConfidence(c.label, c.confidence));
+  const conclusion = () => make('div', 'conclusion',
+    make('p', 'label', make('span', '', words(c.label)), badge('Claude')),
+    confidenceBar(c.confidence),
+    make('p', '', c.conclusion),
+    make('p', '', make('strong', '', 'Next step: '), c.nextStep),
+    make('p', 'soft', 'A person decides. Nothing was filed, applied or changed.'));
+
+  // The finished investigation, shown at once.
+  chain.append(...record.steps.map((_, i) => stepNode(i)), endNode());
+  end.append(conclusion());
+
   const box = make('div', 'investigation',
     make('div', 'head', make('h3', '', 'Investigation'), button),
-    make('p', 'soft', `Claude chose its own steps (up to 6), said why for each, and stopped when it was sure. It took ${record.steps.length} steps, ${record.seconds} s, ${cost}.`),
-    list, end);
+    make('p', 'soft', `Claude chose its own steps (up to 6) and stopped when it was sure: ${record.steps.length} steps, ${record.seconds} s, ${cost}.`),
+    chain, detail, end);
   let running = false;
   box.play = async () => {
     if (running) return;
     running = true;
-    list.replaceChildren();
+    chain.replaceChildren();
     end.replaceChildren();
+    detail.textContent = 'Claude is choosing its first step…';
     feed(`Investigating "${shortName(record.test)}": Claude chooses up to 6 steps.`);
-    for (const step of record.steps) {
-      await sleep(700);
-      const li = make('li', '', make('span', 'icon step-number', String(step.number)),
-        make('div', '', make('b', '', TOOL_WORDS[step.tool] || step.tool),
-          make('span', 'soft', ` · ${step.why}`), make('small', 'soft', step.outcome)));
-      list.append(li);
+    for (let i = 0; i < record.steps.length; i++) {
+      await sleep(900);
+      chain.append(stepNode(i));
+      select(i);
+      const step = record.steps[i];
       feed(`Step ${step.number} of 6: ${TOOL_WORDS[step.tool] || step.tool}. Why: ${step.why} → ${step.outcome}`);
     }
-    await sleep(800);
-    end.replaceChildren(make('div', 'conclusion',
-      make('p', 'label', make('span', '', words(c.label)), badge('Claude')),
-      confidenceBar(c.confidence),
-      make('p', '', c.conclusion),
-      make('p', '', make('strong', '', 'Next step: '), c.nextStep),
-      make('p', 'soft', 'A person decides. Nothing was filed, applied or changed.')));
+    await sleep(1100);
+    chain.append(endNode());
+    select(record.steps.length);
+    end.append(conclusion());
     feed(`Conclusion: ${words(c.label)}. A person decides.`, { decidedBy: 'Claude', confidence: c.confidence });
     running = false;
   };
@@ -281,28 +526,37 @@ function investigationBlock(record) {
 
 function failureCard(r) {
   const status = groupStatus[r.group] || 'failed';
+  const api = isApi(r.test);
   const card = make('details', 'card failure',
     make('summary', '', icon(status),
-      make('span', 'name', shortName(r.test), isApi(r.test) ? ' ' : null, isApi(r.test) ? make('span', 'tag', 'API') : null,
-        make('small', '', r.result)),
+      make('span', 'name', shortName(r.test), api ? ' ' : null, api ? make('span', 'tag', 'API') : null, make('small', '', r.result)),
       r.fix ? make('span', 'badge good', r.fix.verified ? '✓ Fix verified' : '✕ Fix not verified') : null,
-      make('span', 'soft', words(r.label)), badge(r.decidedBy)));
+      labelConfidence(r.label, r.confidence), badge(r.decidedBy)));
   card.dataset.test = r.test;
-  const inside = make('div', 'inside',
-    make('div', '', make('h3', '', 'Why'), make('p', '', r.reason)),
-    confidenceBar(r.confidence),
-    make('p', 'soft', `Reruns: ${r.reruns.length ? `${r.reruns.length} (${r.reruns.join(', ')})` : 'none'}`));
-  if (D.exchanges[r.test]) inside.append(exchangeBlock(D.exchanges[r.test]));
-  else if (D.screenshots[r.test]) {
+
+  const why = make('div', 'why',
+    make('h3', '', 'Why'), make('p', '', r.reason), confidenceBar(r.confidence),
+    make('p', 'soft reruns', 'Reruns: ',
+      r.reruns.length ? make('span', 'dots', ...r.reruns.map((o) => make('i', o === 'passed' ? 'ok' : 'no'))) : 'none',
+      r.reruns.length ? ` ${r.reruns.join(', ')}` : null));
+  const inside = make('div', 'inside');
+  if (D.screenshots[r.test]) {
     const image = make('img');
     image.src = D.screenshots[r.test];
     image.alt = `What Chrome showed when "${shortName(r.test)}" failed`;
-    inside.append(make('figure', 'screenshot', image, make('figcaption', 'soft', 'What Chrome showed when the check failed')));
+    const link = make('a', 'thumb', image, make('span', '', 'Open full size'));
+    link.href = D.screenshots[r.test];
+    link.target = '_blank';
+    link.rel = 'noopener';
+    inside.append(make('div', 'evidence-row', why, make('figure', 'evidence', link, make('figcaption', 'soft', 'What Chrome showed when it failed'))));
+  } else {
+    inside.append(why);
   }
+  if (D.exchanges[r.test]) inside.append(apiView(D.exchanges[r.test], r.error));
   const bug = D.bugs.find((b) => b.tests.includes(r.test));
   if (bug) inside.append(bugBlock(bug, r.test));
   const diff = D.diffs.find((d) => d.test === r.test);
-  if (diff) inside.append(diffBlock(diff));
+  if (diff) inside.append(diffView(diff));
   const investigation = D.investigations.find((i) => i.test === r.test);
   if (investigation) inside.append(investigationBlock(investigation));
   card.append(inside);
@@ -313,26 +567,73 @@ function drawResults() {
   byId('results-body').replaceChildren(banner(), stats(), problems(), ...D.reviews.map(failureCard));
 }
 
-function drawImpact() {
+// ---------- Impact: by hand vs. with the agent ----------
+
+function timelineCard() {
   const f = D.facts;
   const total = f.triaged + f.toPerson;
+  const minute = 60000;
+  const manualMs = total * MINUTES_PER_FAILURE * minute;
+  const personMs = f.toPerson * MINUTES_PER_FAILURE * minute;
+  const scale = Math.max(manualMs, f.agentMs + personMs);
+  const width = (ms) => `${(ms / scale) * 100}%`;
+
+  const manual = make('div', 'track');
+  D.reviews.forEach((r) => {
+    const part = make('i', 'seg manual');
+    part.style.width = width(MINUTES_PER_FAILURE * minute);
+    part.title = `${shortName(r.test)}: ${MINUTES_PER_FAILURE} min (assumed)`;
+    manual.append(part);
+  });
+  const agent = make('div', 'track');
+  const agentPart = make('i', 'seg agent');
+  agentPart.style.width = width(f.agentMs);
+  agentPart.title = `Agent: ${clock(f.agentMs)}, measured`;
+  agent.append(agentPart);
+  if (f.toPerson) {
+    const person = make('i', 'seg manual');
+    person.style.width = width(personMs);
+    person.title = `${f.toPerson} failures left for a person (${MINUTES_PER_FAILURE} min each, assumed)`;
+    agent.append(person);
+  }
+
+  const ticks = [];
+  const every = scale / minute > 40 ? 15 : 5;
+  for (let m = 0; m * minute <= scale; m += every) {
+    const tick = make('span', '', String(m));
+    tick.style.left = width(m * minute);
+    ticks.push(tick);
+  }
+  if (ticks.length) ticks[ticks.length - 1].textContent += ' min';
+  const card = make('div', 'card timeline',
+    make('div', 'head', make('h3', '', 'Triage time: by hand vs. with the agent'), make('span', 'tag', 'Manual time is an estimate')),
+    make('div', 'timeline-rows',
+      make('span', 'row-name', 'By hand'), manual,
+      make('span', 'row-value', `~${total * MINUTES_PER_FAILURE} min`, make('small', 'soft', `${total} × ${MINUTES_PER_FAILURE} min, assumed`)),
+      make('span', 'row-name', 'Agent'), agent,
+      make('span', 'row-value', clock(f.agentMs), make('small', 'soft', 'measured in this run')),
+      make('span', ''), make('div', 'axis', ...ticks), make('span', '')),
+    make('p', 'soft', 'Not counted: the time a person spends checking the drafts.'));
+  if (still()) card.classList.add('shown');
+  else requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('shown')));
+  return card;
+}
+
+function drawImpact() {
+  const f = D.facts;
   const bar = make('div', 'split-bar');
   const auto = make('i'); auto.style.flex = String(f.triaged || 0.001);
   const person = make('i'); person.style.flex = String(f.toPerson || 0.001);
   bar.append(auto, person);
-  const minutes = total * 10;
   const tile = (value, label, ...more) => make('div', 'card', make('strong', '', value), make('span', '', label), ...more);
   const investigationCost = D.investigations.reduce((sum, i) => sum + (i.api?.costUsd || 0), 0);
   byId('impact-body').replaceChildren(
-    make('div', 'card wide',
+    timelineCard(),
+    make('div', 'card',
       make('div', 'split',
         make('div', '', make('strong', '', String(f.triaged)), make('span', '', 'triaged automatically')),
-        make('div', '', make('strong', '', String(f.toPerson)), make('span', '', 'sent to a person to triage'))),
+        make('div', '', make('strong', '', String(f.toPerson)), make('span', '', 'sent to a person'))),
       bar),
-    make('div', 'card wide estimate',
-      make('strong', '', `~${minutes} min`), make('span', '', 'Review time saved '), make('span', 'tag', 'Estimate'),
-      make('p', 'soft', `${total} failures × 10 min each (assumed)`)),
-    tile(clock(f.agentMs), 'Agent time'),
     tile(f.bugsReadyMs ? clock(f.bugsReadyMs) : '–', 'Tests end to bug report'),
     tile(`$${f.api.costUsd.toFixed(3)}`, 'API cost of the run',
       investigationCost ? make('p', 'soft', `+ $${investigationCost.toFixed(3)} for the investigation`) : null));
@@ -356,52 +657,66 @@ function drawHistory() {
 
 // ---------- Playing ----------
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-let playId = 0; // a new play or a stop changes this, which ends the old play
+let playId = 0; // a new play or a skip changes this, which ends the old play
+const header = () => document.querySelector('.top');
 
 function reset() {
   testStatus.clear();
   drawTests();
+  drawFlow();
   byId('feed').replaceChildren();
   stage(0);
+  progress(0);
   byId('results').hidden = true;
   byId('impact').hidden = true;
+}
+
+function revealResults() {
+  drawResults();
+  byId('results').hidden = false;
+  byId('impact').hidden = false;
+  drawImpact();
+  byId('speed').textContent = `Agent time in the real run: ${clock(D.facts.agentMs)}`;
 }
 
 // The finished state, shown when the page opens and after a skip.
 function showFinal() {
   playId += 1;
+  instant = true;
   reset();
   for (const step of timeline()) step.run();
-  drawResults();
-  drawImpact();
-  byId('results').hidden = false;
-  byId('impact').hidden = false;
+  revealResults();
+  instant = false;
+  header().classList.remove('is-playing');
+  delete byId('play').dataset.playing;
   byId('play').textContent = '▶ Run';
-  byId('speed').textContent = `Agent time in the real run: ${clock(D.facts.agentMs)}`;
 }
 
 async function play() {
-  if (byId('play').dataset.playing) return showFinal(), delete byId('play').dataset.playing, idleCaption();
+  if (byId('play').dataset.playing) {
+    showFinal();
+    idleCaption();
+    return;
+  }
   endTour();
   const id = ++playId;
   reset();
   byId('play').dataset.playing = 'yes';
   byId('play').textContent = 'Skip to end';
   byId('speed').textContent = 'Replayed faster than real time';
-  scrollUnderHeader(byId('pipeline-card'));
-  for (const step of timeline()) {
-    await sleep(step.wait);
+  header().classList.add('is-playing');
+  scrollUnderHeader(byId('flow-card'));
+  const steps = timeline();
+  for (let i = 0; i < steps.length; i++) {
+    await sleep(steps[i].wait);
     if (id !== playId) return;
-    step.run();
+    steps[i].run();
+    progress((i + 1) / steps.length);
   }
-  drawResults();
-  drawImpact();
-  byId('results').hidden = false;
-  byId('impact').hidden = false;
+  revealResults();
   delete byId('play').dataset.playing;
   byId('play').textContent = '▶ Run again';
-  byId('speed').textContent = `Agent time in the real run: ${clock(D.facts.agentMs)}`;
+  setTimeout(() => { if (id === playId) header().classList.remove('is-playing'); }, 1500);
 }
 
 function idleCaption() {
@@ -414,22 +729,22 @@ const TOUR = [
   {
     target: () => byId('tests-card'),
     title: 'Tests run',
-    text: () => `${D.tests.length} automated checks: ${D.tests.filter((t) => !t.api).length} click through the page in a real Chrome browser, ${D.tests.filter((t) => t.api).length} call the API. ${D.tests.filter((t) => !t.passed).length} fail.`,
+    text: () => `${D.tests.length} automated checks: ${D.tests.filter((t) => !t.api).length} in a real Chrome browser, ${D.tests.filter((t) => t.api).length} on the API. ${D.tests.filter((t) => !t.passed).length} fail.`,
   },
   {
-    target: () => byId('feed-card'),
+    target: () => byId('flow-card'),
     title: 'Triage',
-    text: () => 'Free rules label clear outages. Claude labels the rest in one call, with a confidence score and a reason.',
+    text: () => 'Free rules label clear outages. Claude labels the rest in one call, with a confidence score. Each failure lands in one lane.',
   },
   {
     target: () => openCard(D.reviews.find((r) => r.group === 'passed_on_rerun') || D.reviews[0]),
     title: 'Safe reruns',
-    text: () => 'Possible glitches are retried. This check failed, then passed on a later try: flaky, not a bug. A suspected bug is retried once to confirm it.',
+    text: () => 'Only possible glitches are retried. This check failed, then passed on a later try: flaky, not a bug.',
   },
   {
     target: () => byId('results-body').firstElementChild,
     title: 'Outputs',
-    text: () => `It suggests ${D.verdict}, writes one bug draft per cause (the mass bug fails in the page and the API, so it is one bug), and a test fix it already verified in a temporary copy.`,
+    text: () => `It suggests ${D.verdict}, writes one bug draft per cause, and a test fix it already verified in a temporary copy.`,
   },
   {
     target: () => {
@@ -439,27 +754,25 @@ const TOUR = [
       return box || card;
     },
     title: 'Investigate',
-    text: () => 'On request, Claude investigates by itself: it picks each step, says why, and stops when it is sure. A person always decides.',
+    text: () => 'On request, Claude investigates by itself: it picks each step, says why, and stops when it is sure. A person decides.',
   },
 ];
 
 let tourStep = -1;
-
-// On a phone the header scrolls away and only the caption bar stays on screen.
-function fitHeader() {
-  const header = document.querySelector('.top');
-  header.style.top = innerWidth <= 620 ? `-${header.querySelector('.top-inner').offsetHeight}px` : '0px';
-}
-function scrollUnderHeader(element) {
-  const header = document.querySelector('.top');
-  const visible = header.offsetHeight + (parseFloat(header.style.top) || 0);
-  scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + scrollY - visible - 12) });
-}
 function openCard(review) {
   if (!review) return null;
   const card = [...document.querySelectorAll('.failure')].find((c) => c.dataset.test === review.test);
   if (card) card.open = true;
   return card;
+}
+
+// On a phone the header scrolls away and only the caption bar stays on screen.
+function fitHeader() {
+  header().style.top = innerWidth <= 620 ? `-${header().querySelector('.top-inner').offsetHeight}px` : '0px';
+}
+function scrollUnderHeader(element) {
+  const visible = header().offsetHeight + (parseFloat(header().style.top) || 0);
+  scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + scrollY - visible - 12) });
 }
 
 function showTourStep(i) {
@@ -469,12 +782,18 @@ function showTourStep(i) {
   const target = step.target();
   if (target) {
     target.classList.add('tour-focus');
-    // Just under the sticky bar, so the tour box at the bottom covers as little as possible.
     scrollUnderHeader(target);
   }
+  [...byId('tour-progress').children].forEach((li, n) => {
+    li.classList.toggle('done', n < i);
+    li.classList.toggle('current', n === i);
+  });
   byId('tour-count').textContent = `Step ${i + 1} of ${TOUR.length}`;
   byId('tour-title').textContent = step.title;
   byId('tour-text').textContent = step.text();
+  // The caption bar and its progress line follow the tour.
+  caption(`<b>Tour ${i + 1} of ${TOUR.length}</b> · ${step.title}`);
+  progress((i + 1) / TOUR.length);
   byId('tour-back').disabled = i === 0;
   byId('tour-next').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next';
   byId('tour').hidden = false;
@@ -482,14 +801,18 @@ function showTourStep(i) {
 }
 
 function startTour() {
-  if (byId('play').dataset.playing) delete byId('play').dataset.playing;
   showFinal();
-  idleCaption();
+  header().classList.add('is-playing');
   showTourStep(0);
 }
 
 function endTour() {
   document.querySelector('.tour-focus')?.classList.remove('tour-focus');
+  if (tourStep >= 0) {
+    header().classList.remove('is-playing');
+    progress(0);
+    idleCaption();
+  }
   byId('tour').hidden = true;
   tourStep = -1;
 }
@@ -512,6 +835,15 @@ document.addEventListener('DOMContentLoaded', () => {
     video.replaceChildren(make('span', 'play', '▶'),
       make('span', '', make('b', '', 'Short video walkthrough'), make('br'), 'Coming soon. Until then, press ▶ Run or Start tour.'));
   }
+
+  byId('tour-progress').replaceChildren(...TOUR.map((step, i) => {
+    const button = make('button', '');
+    button.type = 'button';
+    button.title = step.title;
+    button.setAttribute('aria-label', `Step ${i + 1}: ${step.title}`);
+    button.onclick = () => showTourStep(i);
+    return make('li', '', button);
+  }));
 
   fitHeader();
   addEventListener('resize', fitHeader);

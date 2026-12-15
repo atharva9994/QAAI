@@ -21,6 +21,7 @@
       </div>
     </div>
     <div id="caption" class="caption" aria-live="polite"><p></p></div>
+    <div class="replay-progress" aria-hidden="true"><i id="replay-progress"></i></div>
   </header>
 
   <main>
@@ -28,15 +29,9 @@
 
     <section id="video" class="video" aria-label="Video"></section>
 
-    <section id="pipeline-card" class="card" aria-labelledby="pipeline-title">
-      <div class="head"><h2 id="pipeline-title">Pipeline</h2><span id="speed" class="soft"></span></div>
-      <ol id="pipeline" class="pipeline">
-        <li><b>Start app</b><small>Open the part page</small></li>
-        <li><b>Run tests</b><small>Chrome and the API</small></li>
-        <li><b>Triage</b><small>Label each failure</small></li>
-        <li><b>Reruns</b><small>Rule out glitches</small></li>
-        <li><b>Report</b><small>Drafts for a person</small></li>
-      </ol>
+    <section id="flow-card" class="card" aria-labelledby="flow-title">
+      <div class="head"><h2 id="flow-title">Where each failure goes</h2><span id="speed" class="soft"></span></div>
+      <div id="flow" class="flow"></div>
     </section>
 
     <div class="live">
@@ -99,6 +94,7 @@
   </footer>
 
   <div id="tour" class="tour" role="dialog" aria-labelledby="tour-title" hidden>
+    <ol id="tour-progress" class="tour-progress"></ol>
     <p class="count" id="tour-count"></p>
     <h3 id="tour-title"></h3>
     <p id="tour-text"></p>

@@ -6,7 +6,7 @@
 
 It runs in the browser with no setup. It replays a real run with real results from Claude, and has a 5-step guided tour.
 
-![The replay: tests run, and the agent labels each failure with who decided and how sure it is](docs/img/screenshot-replay.png)
+![The replay: each failed test moves through the rules, Claude and reruns, and lands in a lane with its label and confidence](docs/img/screenshot-replay.png)
 
 | One bug report for one cause, with the API request and response | Investigate: Claude picks its own steps and says why |
 |---|---|
