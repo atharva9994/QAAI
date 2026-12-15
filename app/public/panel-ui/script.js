@@ -9,7 +9,7 @@ const TIMES_KEY = 'panel-run-times'; // when the latest run started and ended
 const POLL_MS = 500;
 
 // Set the theme before anything is drawn, so the page does not flash.
-document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) || 'dark';
+document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) || 'light';
 
 // The same icons and words as in report.html.
 const STATUS = {
@@ -360,10 +360,16 @@ async function readReport(kind) {
     failure.fix = facts?.fixes.find((fix) => fix.test === failure.test);
   }
 
+  for (const failure of failures) {
+    const name = facts?.screenshots?.[failure.test];
+    if (name) failure.screenshot = `/panel/screenshot/${kind}/${encodeURIComponent(name)}`;
+  }
+
   const rows = inSection(page, 'Past runs', 'tbody tr');
   const heads = inSection(page, 'Past runs', 'thead th').slice(1);
   return {
     facts,
+    groups: facts?.groups,
     started,
     verdict: textOf(page, '.banner h2').match(/READY|BLOCKED/)?.[0] || '',
     reasons: [...page.querySelectorAll('.banner li')].map((li) => li.textContent),
@@ -413,6 +419,14 @@ function failureCard(failure) {
     make('p', 'soft', `Reruns: ${failure.reruns}`)
   );
 
+  if (failure.screenshot) {
+    const image = make('img');
+    image.src = failure.screenshot;
+    image.alt = `What Chrome showed when "${shortName(failure.test)}" failed`;
+    inside.append(make('figure', 'screenshot', image,
+      make('figcaption', 'soft', 'What Chrome showed when the check failed')));
+  }
+
   if (failure.bug) {
     inside.append(make(
       'div', '',
@@ -437,6 +451,27 @@ function failureCard(failure) {
   return make('details', 'card failure', summary, inside);
 }
 
+// Failures with the same label and the same error probably have one cause,
+// so they are shown as one problem (see lib/groups.js).
+function problemsCard({ groups, failures }) {
+  const statusOf = (test) => failures.find((f) => f.test === test)?.status || 'failed';
+  const count = failures.length;
+  const title = groups.length < count
+    ? `${count} failures, ${groups.length} ${groups.length === 1 ? 'problem' : 'problems'}`
+    : `${count} ${count === 1 ? 'failure' : 'failures'}, each with its own cause`;
+  const rows = groups.map(({ label, cause, tests }) => {
+    const names = make('span', 'soft', tests.map(shortName).join(', '));
+    return make(
+      'li', '',
+      icon(statusOf(tests[0])),
+      make('b', 'count', `×${tests.length}`),
+      make('span', 'cause', cause, make('small', '', label.replace('_', ' '))),
+      names
+    );
+  });
+  return make('div', 'card problems', make('h3', '', title), make('ul', '', ...rows));
+}
+
 function showResults(report, kind, note) {
   const ready = report.verdict === 'READY';
   const banner = make(
@@ -451,12 +486,13 @@ function showResults(report, kind, note) {
     make('div', 'card stat', make('strong', '', number), make('span', '', icon(status), label))
   );
 
+  const problems = report.groups ? [problemsCard(report)] : [];
   let cards = report.failures.map(failureCard);
   if (cards.length > MANY_FAILURES) {
     const title = make('summary', '', `Show all ${cards.length} failures`);
     cards = [make('details', 'card all-failures', title, ...cards)];
   }
-  byId('results-body').replaceChildren(banner, make('div', 'stats', ...stats), ...cards);
+  byId('results-body').replaceChildren(banner, make('div', 'stats', ...stats), ...problems, ...cards);
   byId('results-note').textContent =
     [note, ...report.notices, `${report.started}.`].filter(Boolean).join(' ');
   byId('full-report').hidden = !kind; // a simulation has no report file

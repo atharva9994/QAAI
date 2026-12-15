@@ -16,7 +16,8 @@ const SIM_GROUPS = [
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function simulatedReport({ tests, failures, agentSeconds, bugsReadySeconds }) {
+function simulatedReport(data) {
+  const { tests, failures, agentSeconds, bugsReadySeconds } = data;
   const groups = SIM_GROUPS
     .map(([label, result, words, step]) => ({
       words, step, count: failures.filter((f) => f.label === label && f.result === result).length,
@@ -42,6 +43,7 @@ function simulatedReport({ tests, failures, agentSeconds, bugsReadySeconds }) {
       { number: String(failures.length - rerun - updates), status: 'failed', label: 'Needs a person' },
       { number: String(updates), status: 'test_update', label: 'Test updates proposed' },
     ],
+    groups: data.groups,
     failures: failures.map((f) => ({
       ...f,
       label: f.label.replace('_', ' '),

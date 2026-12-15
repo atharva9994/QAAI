@@ -9,9 +9,11 @@ const express = require('express');
 const { checkDiskSpace } = require('../lib/disk');
 const { loadHistory } = require('../lib/history');
 const { flakyReport } = require('../lib/flaky');
+const { groupFailures } = require('../lib/groups');
 
 const ROOT = path.join(__dirname, '..');
 const RESULTS_FILE = path.join(ROOT, 'reports', 'results.xml');
+const SCREENSHOT_DIR = path.join(ROOT, 'reports', 'screenshots');
 const REPORTS = {
   real: path.join(ROOT, 'report.html'),
   dry: path.join(ROOT, 'dry-run', 'report.html'),
@@ -30,8 +32,9 @@ let task = ''; // the extra task that is running now, if any
 // Step 1: run all tests (the same as "npm test") and note each result as it appears.
 function runTests(env) {
   return new Promise((resolve, reject) => {
-    // Remove the old report, so it cannot be mistaken for the new one.
+    // Remove the old report and screenshots, so they cannot be mistaken for new ones.
     fs.rmSync(RESULTS_FILE, { force: true });
+    fs.rmSync(SCREENSHOT_DIR, { recursive: true, force: true });
 
     const mocha = path.join(ROOT, 'node_modules', 'mocha', 'bin', 'mocha.js');
     const child = spawn(process.execPath, [mocha], {
@@ -179,7 +182,19 @@ function createPanel(port) {
 
   // A made-up large run. The page replays it, so no tests and no agent are started.
   panel.get('/simulation', (req, res) => {
-    res.sendFile(path.join(ROOT, 'fixtures', 'simulated-run.json'));
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', 'simulated-run.json'), 'utf8'));
+    res.json({ ...data, groups: groupFailures(data.failures) });
+  });
+
+  // A screenshot of a failed test, from the agent's results.
+  panel.get('/screenshot/:kind/:name', (req, res) => {
+    const { kind, name } = req.params;
+    if (!Object.hasOwn(FOLDERS, kind) || !/^[a-z0-9-]+\.png$/.test(name)) {
+      return res.status(404).send('Not found');
+    }
+    const file = path.join(FOLDERS[kind], 'screenshots', name);
+    if (!fs.existsSync(file)) return res.status(404).send('Not found');
+    res.sendFile(file);
   });
 
   // Checks for everything that starts work.

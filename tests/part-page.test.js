@@ -63,6 +63,24 @@ describe('Part page', function () {
     }
   });
 
+  // Keep a screenshot of every failed test, so people can see what Chrome showed.
+  // The agent adds it to its results. The file name is made like fileName in
+  // lib/names.js. This file cannot load that one, because it is also run from a
+  // temporary copy when the agent checks a proposed fix.
+  afterEach(async function () {
+    if (this.currentTest.state !== 'failed' || !driver) return;
+    const name = this.currentTest.fullTitle().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const folder = process.env.SCREENSHOT_DIR || path.join(process.cwd(), 'reports', 'screenshots');
+    try {
+      const image = await driver.takeScreenshot();
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(path.join(folder, `${name}.png`), image, 'base64');
+    } catch (error) {
+      // A missing screenshot must not turn into a test failure.
+      console.log(`No screenshot for "${this.currentTest.title}": ${error.message}`);
+    }
+  });
+
   // Reload the page before every test so tests do not affect each other.
   beforeEach(async function () {
     await driver.get(BASE_URL);

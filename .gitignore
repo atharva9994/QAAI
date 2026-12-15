@@ -12,6 +12,7 @@ run.json
 accuracy.json
 conversion.json
 dry-run/
+screenshots/
 
 # Test history kept by GitLab CI and GitHub Actions
 .ci-history/

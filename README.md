@@ -40,7 +40,8 @@ All data is made up: the app, the commits, the test history and the bugs.
    | `summary.md` | Manager summary with a READY or BLOCKED suggestion |
    | `bugs/` | One draft bug report per confirmed bug, in GitLab issue format |
    | `proposals/` | One suggested test update (diff) per expected change. Never applied automatically |
-   | `run.json` | Times, API cost and fix checks of the last run, for the control panel |
+   | `run.json` | Times, API cost, fix checks and failure groups of the last run, for the control panel |
+   | `screenshots/` | What Chrome showed when each test failed |
    | `decisions.jsonl` | One line per decision |
    | `history.json` | Results of past runs. The first four runs are sample data |
 
@@ -107,6 +108,8 @@ The panel also has these parts:
 | Part | What it shows | API calls |
 |---|---|---|
 | Impact | Failures triaged automatically or sent to a person, times, and API cost | none extra |
+| Problems | Failures with the same label and error, shown as one problem | none |
+| Screenshots | What Chrome showed when each check failed, in the failure's card | none |
 | Simulate 200 tests | Replays a made-up run with 25 failures. Labelled SIMULATED everywhere | none |
 | Flaky tests | How often each test's result changes, with a suggested fix for flaky tests | none |
 | Accuracy check | Runs the triage on 10 made-up failures with known answers | 1 |
@@ -397,6 +400,7 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/dashboard.js` | Builds `report.html` |
 | `lib/sandbox.js`, `lib/verify.js` | Run a changed test in a temporary copy |
 | `lib/flaky.js` | Flakiness scores and suggestions |
+| `lib/groups.js`, `lib/names.js` | Group failures with the same cause, and make file names from test names |
 | `lib/accuracy.js`, `lib/convert.js`, `scripts/task.js` | The accuracy check and the Java demo |
 | `lib/env.js`, `lib/disk.js` | Shared settings and the check for free disk space |
 | `fixtures/` | Made-up data: the simulated run, the accuracy cases and the sample Java test |

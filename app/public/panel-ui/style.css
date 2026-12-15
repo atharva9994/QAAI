@@ -203,6 +203,15 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 #grid thead th { border-top: 0; font-weight: 400; line-height: 1.35; font-size: 12px; }
 #grid tr > :first-child { position: sticky; left: 0; background: var(--card); text-align: left; color: var(--ink); padding: 7px 14px 7px 0; }
 
+.problems h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.problems li { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.problems li:first-child { border-top: 0; }
+.problems .count { font-variant-numeric: tabular-nums; }
+.problems .cause small { display: block; }
+.problems li > * { min-width: 0; overflow-wrap: anywhere; }
+.screenshot { margin: 0; }
+.screenshot img { display: block; max-width: min(100%, 720px); border: 1px solid var(--line); border-radius: 8px; }
+.screenshot figcaption { margin-top: 6px; }
 .all-failures > summary { cursor: pointer; font-weight: 600; }
 .all-failures .failure { margin-top: 12px; }
 
@@ -264,7 +273,7 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 .ribbon b { margin-right: 6px; }
 .ribbon button { padding: 4px 12px; background: #191300; color: #ffffff; font-size: 13px; }
 .simulated .real-data { display: none; }
-.simulated .head h2::after, .simulated .verdict::after, .simulated .all-failures > summary::after, .simulated .failure small::after, .simulated .impact > ::after {
+.simulated .head h2::after, .simulated .verdict::after, .simulated .all-failures > summary::after, .simulated .problems h3::after, .simulated .failure small::after, .simulated .impact > ::after {
   content: "SIMULATED"; display: inline-block; margin-left: 10px; padding: 1px 7px; border-radius: 5px;
   background: var(--warning); color: #191300; font-size: 11px; font-weight: 700; letter-spacing: 0; line-height: 17px; vertical-align: middle;
 }
@@ -313,6 +322,8 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
   .controls .primary { order: 2; flex: 1; }
   .impact > *, .impact .wide, .impact .estimate { grid-column: 1 / -1; }
   .rollout { grid-template-columns: minmax(0, 1fr); }
+  .problems li { grid-template-columns: 20px 36px minmax(0, 1fr); }
+  .problems li > .soft { grid-column: 3; }
   .rollout li { clip-path: none; border-radius: 6px; }
   .primary { min-width: 104px; padding: 9px 12px; }
   .switch small { display: none; }

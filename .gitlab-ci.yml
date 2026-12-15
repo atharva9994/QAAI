@@ -62,6 +62,7 @@ test-and-review:
       - summary.md
       - bugs/
       - proposals/
+      - screenshots/
       - decisions.jsonl
       - reports/results.xml
       - reports/app.log

@@ -22,10 +22,15 @@ const { classifyAll } = require('./lib/classify');
 const { listTests, rerun } = require('./lib/rerun');
 const { proposeUpdate } = require('./lib/propose');
 const { verifyFix } = require('./lib/verify');
+const { groupFailures } = require('./lib/groups');
+const { fileName } = require('./lib/names');
 const { suggest, fixWords, buildSummary, buildBugReport } = require('./lib/reports');
 const { buildDashboard } = require('./lib/dashboard');
 
 const RESULTS_FILE = path.join(__dirname, 'reports', 'results.xml');
+// The tests save a screenshot of each failure here (see tests/part-page.test.js).
+const SCREENSHOT_DIR =
+  process.env.SCREENSHOT_DIR || path.join(__dirname, 'reports', 'screenshots');
 const CHANGES_FILE = path.join(__dirname, 'recent-changes.json');
 // Jenkins sets HISTORY_FILE to a place that is kept between builds.
 const HISTORY_FILE = process.env.HISTORY_FILE || path.join(__dirname, 'history.json');
@@ -36,11 +41,6 @@ function sendProgress(message) {
   if (!process.send) return Promise.resolve();
   // Wait until it is sent, because a rerun blocks this process.
   return new Promise((resolve) => process.send(message, resolve));
-}
-
-// "Part page saves the part" -> "part-page-saves-the-part"
-function fileName(testName) {
-  return testName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 // Turns a label and its reruns into a group (for the totals) and a clear result.
@@ -103,6 +103,20 @@ async function main() {
 
   // 2. Label the failures.
   const failures = tests.filter((test) => !test.passed);
+
+  // Keep the screenshots of this run's failures. A file older than the run
+  // belongs to an earlier run, so it is left out.
+  emptyFolder(path.join(outputDir, 'screenshots'), '.png');
+  const runStartedAt = Date.parse(`${runId}Z`) - 1000; // runId is in UTC
+  const screenshots = {};
+  for (const failure of failures) {
+    const name = `${fileName(failure.name)}.png`;
+    const file = path.join(SCREENSHOT_DIR, name);
+    if (fs.existsSync(file) && fs.statSync(file).mtimeMs >= runStartedAt) {
+      fs.copyFileSync(file, path.join(outputDir, 'screenshots', name));
+      screenshots[failure.name] = name;
+    }
+  }
   console.log(`Read ${tests.length} results: ${failures.length} failed.`);
   await sendProgress({ type: 'step', text: 'Labelling the failures' });
   const decisions = await classifyAll(failures, {
@@ -241,6 +255,13 @@ async function main() {
     bugsReadyMs: bugsReadyAt && Math.round(bugsReadyAt - testsEndedAt), // null without a bug report
     api: getUsage(),
     fixes: reviews.filter((r) => r.fix).map((r) => ({ test: r.test, ...r.fix })),
+    screenshots,
+    groups: groupFailures(reviews.map((review, i) => ({
+      test: review.test,
+      label: review.label,
+      error: failures[i].error,
+      cause: review.shortCause,
+    }))),
   };
   fs.writeFileSync(path.join(outputDir, 'run.json'), JSON.stringify(facts, null, 2) + '\n');
 
