@@ -31,6 +31,9 @@ const RESULTS_FILE = path.join(__dirname, 'reports', 'results.xml');
 // The tests save a screenshot of each failure here (see tests/part-page.test.js).
 const SCREENSHOT_DIR =
   process.env.SCREENSHOT_DIR || path.join(__dirname, 'reports', 'screenshots');
+// The API tests save the request and response of each failure here (see tests/part-api.test.js).
+const EXCHANGE_DIR =
+  process.env.API_EXCHANGE_DIR || path.join(__dirname, 'reports', 'api-exchanges');
 const CHANGES_FILE = path.join(__dirname, 'recent-changes.json');
 // Jenkins sets HISTORY_FILE to a place that is kept between builds.
 const HISTORY_FILE = process.env.HISTORY_FILE || path.join(__dirname, 'history.json');
@@ -117,6 +120,21 @@ async function main() {
       screenshots[failure.name] = name;
     }
   }
+  // The same for the request and response of failed API tests.
+  emptyFolder(path.join(outputDir, 'api-exchanges'), '.json');
+  const exchanges = {};
+  for (const failure of failures) {
+    const file = path.join(EXCHANGE_DIR, `${fileName(failure.name)}.json`);
+    if (fs.existsSync(file) && fs.statSync(file).mtimeMs >= runStartedAt) {
+      fs.copyFileSync(file, path.join(outputDir, 'api-exchanges', path.basename(file)));
+      exchanges[failure.name] = JSON.parse(fs.readFileSync(file, 'utf8'));
+      failure.exchange = exchanges[failure.name];
+    }
+  }
+  // API tests are the ones in a suite with "API" in its name, for example "Part API".
+  const apiTests = tests
+    .filter((test) => /\bAPI\b/.test(test.name.slice(0, test.name.length - test.title.length)))
+    .map((test) => test.name);
   console.log(`Read ${tests.length} results: ${failures.length} failed.`);
   await sendProgress({ type: 'step', text: 'Labelling the failures' });
   const decisions = await classifyAll(failures, {
@@ -163,6 +181,7 @@ async function main() {
     notRun,
     recentChanges,
     reviews,
+    apiTests,
   };
 
   // 4. Write the outputs.
@@ -258,6 +277,8 @@ async function main() {
     api: getUsage(),
     fixes: reviews.filter((r) => r.fix).map((r) => ({ test: r.test, ...r.fix })),
     screenshots,
+    apiTests,
+    exchanges,
     groups: groupFailures(reviews.map((review, i) => ({
       test: review.test,
       label: review.label,

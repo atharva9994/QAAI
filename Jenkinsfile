@@ -18,7 +18,7 @@ pipeline {
     stage('Install') {
       steps {
         // Remove the previous build's results, so old files are never archived as new.
-        sh 'rm -rf reports bugs proposals screenshots report.html summary.md decisions.jsonl'
+        sh 'rm -rf reports bugs proposals screenshots api-exchanges report.html summary.md decisions.jsonl'
         sh 'npm ci'
         // The first build starts from the sample history in the repository.
         sh '[ -f "$HISTORY_FILE" ] || cp history.json "$HISTORY_FILE"'
@@ -69,7 +69,7 @@ pipeline {
       steps {
         junit testResults: 'reports/results.xml', allowEmptyResults: true
         archiveArtifacts(
-          artifacts: 'report.html, summary.md, bugs/**, proposals/**, screenshots/**, decisions.jsonl, reports/results.xml, reports/app.log',
+          artifacts: 'report.html, summary.md, bugs/**, proposals/**, screenshots/**, api-exchanges/**, decisions.jsonl, reports/results.xml, reports/app.log',
           allowEmptyArchive: true
         )
       }

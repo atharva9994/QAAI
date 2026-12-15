@@ -33,6 +33,10 @@ function lastDecision(folder, test) {
     .at(-1) || null;
 }
 
+function readJson(file) {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
 // Collects what the investigation starts with.
 function loadFailure(test, from) {
   const folder = FOLDERS[from];
@@ -60,6 +64,7 @@ function loadFailure(test, from) {
     reason: decision.reason,
     runId: decision.runId,
     screenshot: path.join(folder, 'screenshots', `${fileName(test)}.png`),
+    exchange: readJson(path.join(folder, 'api-exchanges', `${fileName(test)}.json`)), // API tests only
     recentChanges: JSON.parse(fs.readFileSync(path.join(ROOT, 'recent-changes.json'), 'utf8')),
     pastResults: pastResults(loadHistory(HISTORY_FILE), test).slice(-10),
   };

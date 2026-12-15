@@ -14,6 +14,7 @@ conversion.json
 investigations.json
 dry-run/
 screenshots/
+api-exchanges/
 
 # Test history kept by GitLab CI and GitHub Actions
 .ci-history/

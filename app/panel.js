@@ -14,6 +14,7 @@ const { groupFailures } = require('../lib/groups');
 const ROOT = path.join(__dirname, '..');
 const RESULTS_FILE = path.join(ROOT, 'reports', 'results.xml');
 const SCREENSHOT_DIR = path.join(ROOT, 'reports', 'screenshots');
+const EXCHANGE_DIR = path.join(ROOT, 'reports', 'api-exchanges');
 const REPORTS = {
   real: path.join(ROOT, 'report.html'),
   dry: path.join(ROOT, 'dry-run', 'report.html'),
@@ -42,6 +43,7 @@ function runTests(env) {
     // Remove the old report and screenshots, so they cannot be mistaken for new ones.
     fs.rmSync(RESULTS_FILE, { force: true });
     fs.rmSync(SCREENSHOT_DIR, { recursive: true, force: true });
+    fs.rmSync(EXCHANGE_DIR, { recursive: true, force: true });
 
     const mocha = path.join(ROOT, 'node_modules', 'mocha', 'bin', 'mocha.js');
     const child = spawn(process.execPath, [mocha], {
@@ -51,6 +53,7 @@ function runTests(env) {
     let output = '';
     let rest = ''; // the last line may not be complete yet
     let finished = false;
+    let suite = ''; // Mocha prints the suite name, indented by 2 spaces, before its tests
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (text) => {
       output += text;
@@ -60,8 +63,10 @@ function runTests(env) {
         // Mocha prints "✔ name (50ms)" for a pass and "1) name" for a failure.
         // After "5 passing" it repeats the failures in detail, so stop there.
         if (/^\s*\d+ passing/.test(line)) finished = true;
+        if (!finished && /^ {2}\S/.test(line)) suite = line.trim();
         const match = !finished && line.match(/^\s+(✔|\d+\)) (.+?)(?: \(\d+ms\))?\s*$/);
-        if (match) run.tests.push({ name: match[2], passed: match[1] === '✔' });
+        // API tests are the ones in a suite with "API" in its name (see agent.js).
+        if (match) run.tests.push({ name: match[2], passed: match[1] === '✔', api: /\bAPI\b/.test(suite) });
       }
     });
     child.stderr.resume(); // not needed, but must be read

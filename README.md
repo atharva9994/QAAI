@@ -8,7 +8,8 @@ All data is made up: the app, the commits, the test history and the bugs.
 
 ## What it does
 
-1. Eight Selenium tests check a small fake "CAD part" web page. Four are built to fail:
+1. Eight Selenium tests check a small fake "CAD part" web page, and three API tests check
+   its part API without a browser. Six tests are built to fail:
 
    | Test | Why it fails |
    |---|---|
@@ -16,8 +17,16 @@ All data is made up: the app, the commits, the test history and the bugs.
    | shows the correct mass | A real bug: the mass is 0 instead of 7.85 |
    | shows the preview | Flaky: it fails about half the time |
    | reaches the material service | The service it calls is down |
+   | Part API returns the part mass in kg | The same real bug, seen in the API: `massKg` is 0 |
+   | Part API lists the part revisions | Environment: the made-up CI test account's session expired, so the API answers 401 |
 
-2. The agent labels each failure. Network errors are labelled by a fixed rule. All other
+   API tests are the ones in a suite with "API" in its name (`tests/part-api.test.js`). They
+   have their own group in the panel and an API mark in `report.html`. For each failed API
+   test, the request and the response are saved (the token is hidden) and added to its bug
+   draft, instead of a screenshot.
+
+2. The agent labels each failure. Network errors and a 401 "session expired" are labelled
+   environment by fixed rules. All other
    failures go to Claude in one API call, with the error, the test code, past results and
    recent commits. Labels with a confidence below 0.6 go to a person.
 
@@ -42,6 +51,7 @@ All data is made up: the app, the commits, the test history and the bugs.
    | `proposals/` | One suggested test update (diff) per expected change. Never applied automatically |
    | `run.json` | Times, API cost, fix checks and failure groups of the last run, for the control panel |
    | `screenshots/` | What Chrome showed when each test failed |
+   | `api-exchanges/` | The request and response of each failed API test |
    | `decisions.jsonl` | One line per decision, and one per investigation |
    | `history.json` | Results of past runs. The first four runs are sample data |
 
@@ -190,7 +200,7 @@ failures, not with the number of tests.
 
 **Current limits.**
 
-- It is a prototype with a made-up app, 8 tests and made-up history. It has not been tried on
+- It is a prototype with a made-up app, 11 tests and made-up history. It has not been tried on
   a real project.
 - The accuracy check has only 10 made-up cases, so a good score is a hint, not proof.
 - A verified fix passed once. It can still be the wrong fix, for example if the app change
@@ -406,7 +416,7 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `app/server.js`, `app/public/index.html` | The fake CAD part page |
 | `app/panel.js` | The server side of the local control panel |
 | `app/panel.html`, `app/public/panel-ui/` | The page of the control panel, with its style, script and font |
-| `tests/` | The Selenium tests |
+| `tests/` | The Selenium tests (`part-page.test.js`) and the API tests (`part-api.test.js`) |
 | `agent.js` | The agent's main flow |
 | `lib/results.js`, `lib/history.js` | Read the test report and past runs |
 | `lib/classify.js` | The network rule, Claude's instructions and the checks on its answer |

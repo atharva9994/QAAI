@@ -92,7 +92,7 @@ async function showFlaky() {
     fill.style.width = `${test.score * 100}%`;
     const row = make(
       'li', test.flaky ? 'is-flaky' : '',
-      make('span', 'name', test.test.replace(commonStart, '')),
+      make('span', 'name', shortName(test.test)),
       make('span', 'bar', fill),
       make('b', '', `${Math.round(test.score * 100)}%`)
     );

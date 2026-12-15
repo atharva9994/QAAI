@@ -109,6 +109,7 @@ jobs:
             bugs/
             proposals/
             screenshots/
+            api-exchanges/
             decisions.jsonl
             reports/results.xml
             reports/app.log

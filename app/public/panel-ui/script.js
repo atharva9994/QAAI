@@ -104,10 +104,18 @@ function confidenceBar(value) {
   return make('div', 'confidence', 'Confidence', make('span', 'bar', fill), value.toFixed(2));
 }
 
-// "Part page saves the part" -> "saves the part"
-let commonStart = '';
+// "Part page saves the part" -> "saves the part", "Part API returns the part name" -> "returns the part name"
+let prefixes = []; // the words that the names in each group start with
 function shortName(name) {
-  return name.startsWith(commonStart) ? name.slice(commonStart.length) : name;
+  const prefix = prefixes.find((start) => name.startsWith(start));
+  return prefix ? name.slice(prefix.length) : name;
+}
+
+// API tests are the ones in a suite with "API" in its name (see agent.js).
+// run.json lists them; before the first such run, the name is the only clue.
+let apiNames = new Set();
+function isApi(name) {
+  return apiNames.has(name) || /^(\S+ ){0,2}API /.test(name);
 }
 
 // ---------- Timer ----------
@@ -192,6 +200,20 @@ function showTests(run) {
   // Tests that are new since the last report, and failed setup steps.
   for (const test of left) cards.push({ name: test.name, status: test.passed ? 'passed' : 'failed' });
 
+  // Live results say themselves whether they are API tests.
+  for (const test of live) {
+    const card = cards.find((c) => c.name === test.name || c.name.endsWith(` ${test.name}`));
+    if (test.api && card) apiNames.add(card.name);
+  }
+  // API tests get their own group. Mocha runs tests/part-api.test.js first, so it comes first.
+  const api = cards.filter((card) => isApi(card.name));
+  if (api.length > 0) {
+    const others = cards.filter((card) => !isApi(card.name));
+    cards.splice(0, cards.length,
+      { heading: `API tests · ${api.length}` }, ...api,
+      { heading: `Browser tests · ${others.length}` }, ...others);
+  }
+
   // Mocha runs the tests in order, so the first one without a result is running now.
   const next = waiting && cards.find((card) => card.status === 'pending');
   if (next) next.status = 'running';
@@ -201,6 +223,14 @@ function showTests(run) {
   cards.forEach((card, i) => {
     const old = list.children[i];
     // Leave a card alone if nothing changed, so its animation does not start again.
+    if (card.heading) {
+      if (old?.dataset.name === card.heading) return;
+      const title = make('li', 'group-title', card.heading);
+      title.dataset.name = card.heading;
+      if (old) old.replaceWith(title);
+      else list.append(title);
+      return;
+    }
     if (old?.dataset.name === card.name && old.dataset.status === card.status) return;
     const words = make('span', 'state', icon(card.status), STATUS[card.status].text);
     const element = make('li', 'test', shortName(card.name), words);
@@ -360,7 +390,9 @@ async function readReport(kind) {
     failure.fix = facts?.fixes.find((fix) => fix.test === failure.test);
   }
 
+  if (facts?.apiTests) apiNames = new Set(facts.apiTests);
   for (const failure of failures) {
+    failure.exchange = facts?.exchanges?.[failure.test];
     const name = facts?.screenshots?.[failure.test];
     if (name) failure.screenshot = `/panel/screenshot/${kind}/${encodeURIComponent(name)}`;
   }
@@ -406,7 +438,8 @@ function fixBadge({ verified }) {
 }
 
 function failureCard(failure) {
-  const name = make('span', 'name', shortName(failure.test), make('small', '', failure.result));
+  const name = make('span', 'name', shortName(failure.test),
+    ...(isApi(failure.test) ? [' ', make('span', 'tag', 'API')] : []), make('small', '', failure.result));
   const summary = make(
     'summary', '',
     icon(failure.status), name, ...(failure.fix ? [fixBadge(failure.fix)] : []),
@@ -419,6 +452,15 @@ function failureCard(failure) {
     make('p', 'soft', `Reruns: ${failure.reruns}`)
   );
 
+  if (failure.exchange) {
+    const { request, response } = failure.exchange;
+    const headers = Object.entries(request.headers || {}).map(([key, value]) => `\n${key}: ${value}`);
+    const body = typeof response.body === 'string' ? response.body : JSON.stringify(response.body, null, 2);
+    inside.append(make('div', 'exchange',
+      make('div', '', make('h3', '', 'Request'), make('pre', '', `${request.method} ${request.url}${headers.join('')}`)),
+      make('div', '', make('h3', '', 'Response'),
+        make('pre', '', `${response.status} ${response.statusText}\n\n${body}`))));
+  }
   if (failure.screenshot) {
     const image = make('img');
     image.src = failure.screenshot;
@@ -573,15 +615,21 @@ function showHistory({ runs, tests }) {
 }
 
 // Remembers the test names, so their cards can be shown before they run.
+// The words that all these names start with, for example "Part page ".
+function commonStart(names) {
+  if (names.length < 2) return '';
+  const words = names[0].split(' ').slice(0, -1);
+  while (words.length > 0 && !names.every((name) => name.startsWith(`${words.join(' ')} `))) {
+    words.pop();
+  }
+  return words.length > 0 ? `${words.join(' ')} ` : '';
+}
+
 function learnTests({ tests }) {
   if (tests.length === 0) return;
   suite = tests;
-  // The words that all test names start with, for example "Part page ".
-  const words = suite[0].split(' ').slice(0, -1);
-  while (words.length > 0 && !suite.every((name) => name.startsWith(`${words.join(' ')} `))) {
-    words.pop();
-  }
-  commonStart = words.length > 0 ? `${words.join(' ')} ` : '';
+  const api = suite.filter(isApi);
+  prefixes = [commonStart(suite.filter((name) => !isApi(name))), commonStart(api)].filter(Boolean);
 }
 
 // ---------- Putting it together ----------
@@ -622,9 +670,9 @@ async function showLatestReport(run) {
   const kind = run.state === 'done' && run.dryRun ? 'dry' : 'real';
   const report = await readReport(kind);
   if (!report || simulated) return;
+  learnTests(report); // first, so the cards get the short test names
   showResults(report, kind, run.state === 'done' ? '' : 'From the last full run.');
   showImpact(report.facts);
-  learnTests(report);
   if (kind === 'real') {
     showHistory(report); // dry runs are not kept in the history
     await showFlaky();

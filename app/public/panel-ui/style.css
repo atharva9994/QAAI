@@ -386,3 +386,11 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
   .plug-flow { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .plug-flow > li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -18px; margin: 0 0 0 -5px; transform: rotate(135deg); }
 }
+
+/* API tests: their group in the test grid, and the request and response in a failure card */
+.tests .group-title { grid-column: 1 / -1; padding-top: 4px; font-size: 13px; font-weight: 600; color: var(--soft); }
+.tests .group-title:not(:first-child) { padding-top: 10px; }
+.failure .name .tag { margin-left: 4px; }
+.exchange { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.exchange pre { margin: 0; padding: 12px 14px; background: var(--page); border-radius: 8px; font-size: 13px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 620px) { .exchange { grid-template-columns: minmax(0, 1fr); } }
