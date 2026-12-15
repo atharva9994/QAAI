@@ -6,11 +6,15 @@
 
 It runs in the browser with no setup. It replays a real run with real results from Claude, and has a 5-step guided tour.
 
+> **Sample data.** The app under test is a made-up CAD app built for this demo. Its bugs, commits,
+> authors (dev-one to dev-five) and past builds are made up too. The test run, the reruns and
+> Claude's answers are real. No real product, company or person is used.
+
 ![The replay: each failed test moves through the rules, Claude and reruns, and lands in a lane with its label and confidence](docs/img/screenshot-replay.png)
 
-| One bug report for one cause, with the API request and response | Investigate: Claude picks its own steps and says why |
+| 12 failures → 10 causes: failures with one cause are grouped before Claude is asked | Investigate: Claude picks its own steps and says why |
 |---|---|
-| ![A failed API test with request, response and a shared bug draft](docs/img/screenshot-api-bug.png) | ![An investigation with two steps and a conclusion](docs/img/screenshot-investigation.png) |
+| ![The grouping card: three mass failures on the page and in two APIs are one cause](docs/img/screenshot-grouping.png) | ![An investigation with two steps and a conclusion](docs/img/screenshot-investigation.png) |
 
 ## The problem
 
@@ -24,8 +28,9 @@ That sorting is slow and repetitive, and real bugs wait while it happens.
 
 ## How it works
 
-1. **Tests run.** Selenium checks a small demo web page in Chrome, and API tests check its API. Both write a standard JUnit report.
-2. **Triage.** Fixed rules label clear outages for free. Claude labels the rest in one call. Each label shows who decided (rule or Claude) and a confidence score. Labels it is unsure about go to a person.
+1. **Tests run.** 54 tests on a sample CAD app: 30 Selenium tests in Chrome and 24 API tests, across login, parts, assemblies, drawings and export. Both write a standard JUnit report.
+2. **Triage.** Fixed rules label clear outages for free. Simple checks then **group failures that share a cause** (the same wrong value, endpoint, page element or error), and Claude gets **one question per group**, all in one call. Each label shows who decided (rule or Claude) and a confidence score. Labels it is unsure about go to a person.
+   A test is only called **flaky** if its history shows it passed and failed **on the same commit**; the evidence is shown on its card.
 3. **Safe reruns.** Only possible glitches are retried, a suspected bug is retried once to confirm it, and nothing else is rerun.
 4. **Outputs.** The agent writes:
    - a READY or BLOCKED suggestion;
@@ -33,7 +38,11 @@ That sorting is slow and repetitive, and real bugs wait while it happens.
    - a test fix that it has already checked in a temporary copy. One click sends it to GitLab as a **draft merge request** for a person to review and merge.
 5. **Investigate (on request).** Claude chooses up to 6 steps itself (rerun, read the test, look at the screenshot, check commits, try a fix in a copy), says why for each, and stops when it is sure.
 
-Nothing is filed, merged or changed automatically. A merge request is opened only when a person clicks, and only a person merges it. A real run costs about 2 cents of API use. An investigation costs about 1.5 cents.
+Nothing is filed, merged or changed automatically. A merge request is opened only when a person clicks, and only a person merges it.
+
+In the recorded run, **12 failures became 10 causes**: 3 environment failures went to the free rules, 9 failures went to Claude as 7 questions in one call, and the 3 out-of-date tests each got a verified fix. That run cost **$0.036** of API use (4 calls). An investigation costs about 1.5 cents.
+
+**Accuracy check:** on 28 made-up failures whose correct label a person chose, the triage matched **26 of 28**. The 2 mismatches are listed on the replay page with Claude's reason.
 
 ## Tech stack
 
@@ -57,12 +66,13 @@ Then open <http://localhost:3000/panel>, turn on **Dry run** and select **Run**.
 
 ## What it doesn't do yet
 
-- It has only been tried on the demo app, with 11 tests and made-up history. It has not been tried on a real project.
+- It has only been tried on the sample app, with 54 tests and 18 made-up past builds. It has not been tried on a real project.
 - Bug reports are drafts: filing them in a bug tracker is planned. Test fixes can already go to GitLab as draft merge requests.
 - It has not read the app's code. A suspected commit is a guess from the commit list.
-- The time saved is an estimate (10 minutes per failure, assumed), not a measurement.
+- The time saved is an estimate (10 minutes per failure, 20 builds a month, assumed), not a measurement.
+- The accuracy check has 28 made-up cases, so a good score is a hint, not proof.
 
-All data is made up: the app, the commits, the people, the test history and the bugs.
+All data is sample data: the app, the commits, the authors, the test history and the bugs.
 
 ---
 
@@ -70,32 +80,53 @@ All data is made up: the app, the commits, the people, the test history and the 
 
 ## What it does
 
-1. Eight Selenium tests check a small fake "CAD part" web page, and three API tests check
-   its part API without a browser. Six tests are built to fail:
+1. 30 Selenium tests check the pages of a sample CAD app (login, part, assembly, drawing,
+   export), and 24 API tests check its API without a browser. The app has **planted
+   problems**, marked `PLANTED` in `app/server.js`, so 12 tests fail in every run:
 
-   | Test | Why it fails |
-   |---|---|
-   | saves the part | The button was renamed from "Save" to "Save file" |
-   | shows the correct mass | A real bug: the mass is 0 instead of 7.85 |
-   | shows the preview | Flaky: it fails about half the time |
-   | reaches the material service | The service it calls is down |
-   | Part API returns the part mass in kg | The same real bug, seen in the API: `massKg` is 0 |
-   | Part API lists the part revisions | Environment: the made-up CI test account's session expired, so the API answers 401 |
+   | Planted problem | Failing tests | Expected label |
+   |---|---|---|
+   | A real bug: a unit helper rounds the volume down, so every mass is 0 (commit b72e4d1) | Part page shows the correct mass, Part API returns the part mass in kg, Assembly API returns the total mass of the assembly | real bug, **one cause for 3 tests** |
+   | The Save button was renamed (a1f3c09) | Part page saves the part | expected change |
+   | The default drawing scale is now 1:2 (d4e88f0) | Drawing page shows the default scale | expected change |
+   | The export API field `fileType` is now `format` (e19b7c3) | Export API returns the file type of an export | expected change |
+   | The 3D preview is slow every other time | Part page shows the preview | flaky |
+   | Every other STEP export is slow | Export API finishes a STEP export | flaky |
+   | The material service is down | Part page reaches the material service | environment (rule) |
+   | The CI test account's session expired | Part API lists the part revisions | environment (rule) |
+   | The render service times out (504) | Drawing API renders the drawing as PDF | environment (rule) |
+   | IGES is missing from the export formats after two unclear commits (e7c21aa, f2b6a90) | Export page lists the export formats | unsure |
 
-   The mass bug fails in both a browser test and an API test. In the same call that labels
-   the failures, Claude gives each one a short cause id. Confirmed bugs with the same cause
-   get **one** bug report that lists all their failing tests, so developers get one bug, not
-   two. The panel shows "One report for 2 tests" on both cards and counts them as one problem.
+   The two flaky timings alternate instead of being random, so the demo gives the same
+   picture every time: the first run fails and the rerun passes.
 
-   API tests are the ones in a suite with "API" in its name (`tests/part-api.test.js`). They
-   have their own group in the panel and an API mark in `report.html`. For each failed API
-   test, the request and the response are saved (the token is hidden) and added to its bug
-   draft, instead of a screenshot.
+   `scripts/sample-history.js` writes 18 made-up past builds to `history.json` (`npm run
+   sample-history`). They fit the planted problems: the flaky tests went on and off, also
+   on nightly rebuilds of the same commit, the two services were each down once before, and
+   everything the newest commits broke passed until now. `recent-changes.json` holds the
+   seven newest made-up commits.
 
-2. The agent labels each failure. Network errors and a 401 "session expired" are labelled
-   environment by fixed rules. All other
-   failures go to Claude in one API call, with the error, the test code, past results and
-   recent commits. Labels with a confidence below 0.6 go to a person.
+   API tests are the ones in a suite with "API" in its name. They have their own group in
+   the panel and an API mark in `report.html`. For each failed API test, the request and
+   the response are saved (tokens and passwords are hidden) and added to its bug draft,
+   instead of a screenshot. The shared test helpers are in `tests/support/`.
+
+2. The agent labels each failure:
+   - **Rules (free):** network errors, a 401 "session expired" and a 504 from a service
+     that did not answer are labelled environment.
+   - **Grouping (free, `lib/causes.js`):** the other failures are grouped when they share
+     the same wrong value of the same field, the same endpoint and status, the same missing
+     page element, or the same error (generic messages such as "Expected values to be
+     strictly equal" do not count).
+   - **Claude:** one question per group, all in one API call, with the errors, the test
+     code, the past results with their commits, and the recent commits. All tests in a group
+     get the same label and cause, and a confirmed bug gets **one** bug draft that lists all
+     its UI and API tests.
+   - **Stricter flaky rule:** "flaky" stands only if the history shows the test passed and
+     failed on the same commit (a pass on rerun in one build counts). Otherwise the failure
+     goes to a person as unsure. The evidence, for example "Passed and failed on commit
+     5c9b4f2 (builds 116 and 117)", is shown on the card.
+   - Labels with a confidence below 0.6 go to a person.
 
 3. It reruns a test only if the label allows it:
 
@@ -120,7 +151,7 @@ All data is made up: the app, the commits, the people, the test history and the 
    | `screenshots/` | What Chrome showed when each test failed |
    | `api-exchanges/` | The request and response of each failed API test |
    | `decisions.jsonl` | One line per decision, and one per investigation |
-   | `history.json` | Results of past runs. The first four runs are sample data |
+   | `history.json` | Results of past runs. Starts with 18 sample builds from `scripts/sample-history.js` |
 
    Each normal run replaces the files in `bugs/` and `proposals/`, so copy any draft
    you want to keep.
@@ -222,7 +253,7 @@ The panel also has these parts:
 | Investigate | Run | In a failure's card: Claude chooses up to 6 steps (rerun the test, read the test code, look at the screenshot, check recent commits, try a fix in a temporary copy), shows why it chose each one, and ends with a conclusion and its confidence | 1 per step, plus 1 |
 | Simulate 200 tests | Run | Replays a made-up run with 25 failures. Labelled SIMULATED everywhere | none |
 | Flaky tests | Insights | How often each test's result changes, with a suggested fix for flaky tests | none |
-| Accuracy check | Insights | Runs the triage on 10 made-up failures with known answers | 1 |
+| Accuracy check | Insights | Runs the triage on 28 made-up failures with known answers and lists the mismatches | 1 |
 
 **Investigate** is the one part where Claude decides what to do next. The step limit,
 the tools and the checks are in code: a fix is only tried in a temporary copy, nothing
@@ -244,8 +275,9 @@ How the numbers are worked out:
 - **API cost** is the number of tokens the API reported, times the list price in
   `lib/claude.js`. Check that price when you change the model.
 - **Flakiness** is how often a test's first result differs from the run before. A test is
-  called flaky when it changed at least twice and in at least 30% of the runs. The
-  suggestion comes from simple code rules, not from AI.
+  called flaky when it changed at least twice and in at least 30% of the runs, **and** it
+  passed and failed on the same commit. The suggestion comes from simple code rules, not
+  from AI.
 
 ## Why this approach
 
@@ -256,7 +288,8 @@ written for Mocha and would need changes.
 
 **Guardrails.**
 
-- A fixed rule labels clear network errors before any AI is used.
+- Fixed rules label clear network errors, expired sessions and service timeouts before any AI is used.
+- "Flaky" needs proof: a pass and a fail on the same commit.
 - Labels with a confidence below 0.6 go to a person.
 - Reruns are limited by label, and a test that passed only on a rerun is never shown as a
   clean pass.
@@ -266,18 +299,18 @@ written for Mocha and would need changes.
   full sandbox.
 - The API key stays on the server, and the panel only answers on your own computer.
 
-**Cost.** These are estimates for Claude Sonnet 5.5. The input was counted with the real
-prompts, and the length of the answers was assumed. The panel shows the cost of each use.
+**Cost.** Measured with Claude Sonnet 5.5 on the sample data, from the tokens the API reported.
+The panel shows the cost of each use.
 
-| Action | API calls | Estimated cost |
+| Action | API calls | Cost |
 |---|---|---|
-| Full run with 3 or 4 failures | 2 | 1 to 2 cents |
-| Accuracy check | 1 | 2 to 3 cents |
-| Investigate one failure | 2 to 7 | 1 to 6 cents (the mass bug: 2 steps, 1.4 cents) |
+| Full run: 12 failures, 7 questions to Claude, 3 test fixes | 4 | 3.6 cents (measured) |
+| Accuracy check: 28 cases | 1 | 5.5 cents (measured) |
+| Investigate one failure | 2 to 7 | 1 to 6 cents (the mass bug: 2 steps, 1.5 cents) |
 | Dry run, simulation, flaky tests, checking a fix | 0 | free |
 
-All failures of a run go to Claude in one call, so the cost grows with the number of
-failures, not with the number of tests.
+All groups of a run go to Claude in one call, and failures with one cause are one question,
+so the cost grows with the number of causes, not with the number of tests.
 
 **Rollout plan.** Give the agent more to do only when the step before works well:
 
@@ -288,9 +321,11 @@ failures, not with the number of tests.
 
 **Current limits.**
 
-- It is a prototype with a made-up app, 11 tests and made-up history. It has not been tried on
-  a real project.
-- The accuracy check has only 10 made-up cases, so a good score is a hint, not proof.
+- It is a prototype with a sample app, 54 tests and 18 made-up past builds. It has not been
+  tried on a real project.
+- The accuracy check has only 28 made-up cases, so a good score is a hint, not proof.
+- Grouping uses simple signals. Two failures with the same wrong value but different causes
+  would be grouped, and Claude is told to answer "unsure" if a group does not fit together.
 - A verified fix passed once. It can still be the wrong fix, for example if the app change
   was a mistake.
 - The agent has not read the app's code. A suspected commit is a guess from the commit list.
@@ -500,13 +535,14 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 
 | Path | Purpose |
 |---|---|
-| `app/server.js`, `app/public/index.html` | The fake CAD part page |
+| `app/server.js`, `app/public/*.html` | The sample CAD app (login, part, assembly, drawing and export pages) with its planted problems |
 | `app/panel.js` | The server side of the local control panel |
 | `app/panel.html`, `app/public/panel-ui/` | The page of the control panel, with its style, script and font |
-| `tests/` | The Selenium tests (`part-page.test.js`) and the API tests (`part-api.test.js`) |
+| `tests/` | The Selenium tests (`*-page.test.js`) and the API tests (`*-api.test.js`); shared helpers in `tests/support/` |
 | `agent.js` | The agent's main flow |
 | `lib/results.js`, `lib/history.js` | Read the test report and past runs |
-| `lib/classify.js` | The network rule, Claude's instructions and the checks on its answer |
+| `lib/classify.js` | The rules, Claude's instructions, the stricter flaky rule and the checks on its answer |
+| `lib/causes.js` | Groups failures with the same signals before Claude is asked |
 | `lib/claude.js` | The only file that calls the Claude API |
 | `lib/rerun.js` | Reruns one test by name |
 | `lib/testcode.js`, `lib/propose.js` | Find a test's code and build the proposed diff |
@@ -521,6 +557,7 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/env.js`, `lib/disk.js` | Shared settings and the check for free disk space |
 | `fixtures/` | Made-up data: the simulated run and the accuracy cases |
 | `recent-changes.json` | Made-up recent commits |
+| `scripts/sample-history.js` | Writes 18 made-up past builds to `history.json` |
 | `scripts/test-summary.js` | Prints the test results for the GitHub Actions run page |
 | `.github/workflows/test-and-review.yml` | The GitHub Actions workflow |
 | `.gitlab-ci.yml` | The GitLab CI pipeline |
@@ -534,7 +571,11 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 The replay in `docs/` shows saved results. It has no server and makes no API calls. To record a new one:
 
 ```powershell
+npm run sample-history                                         # reset history.json to the 18 sample builds
+npm start                                                      # in its own terminal; restart it so the flaky timings start fresh
+npm test
 npm run agent                                                  # a real run (not a dry run)
+npm run accuracy                                               # optional: the accuracy section
 node scripts/investigate.js --test "Part page shows the correct mass"   # optional
 node docs/build-replay.js
 ```

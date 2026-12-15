@@ -8,6 +8,7 @@
     "test": "mocha",
     "agent": "node agent.js",
     "agent:dry": "node agent.js --dry-run",
+    "sample-history": "node scripts/sample-history.js",
     "accuracy": "node scripts/task.js accuracy",
     "accuracy:dry": "node scripts/task.js accuracy --dry-run"
   },

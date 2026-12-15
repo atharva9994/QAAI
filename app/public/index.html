@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <title>CAD Part Viewer</title>
-  <style>
-    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; }
-    button { padding: 8px 16px; margin-right: 8px; }
-  </style>
+  <link rel="stylesheet" href="/sample.css">
 </head>
 <body>
+  <p class="sample-banner"><strong>Sample data.</strong> A made-up CAD app for a demo. No real product, company or person.</p>
+  <nav><a href="/login.html">Login</a><a href="/">Part</a><a href="/assembly.html">Assembly</a><a href="/drawing.html">Drawing</a><a href="/export.html">Export</a></nav>
+
   <h1 id="part-name"></h1>
+  <p>Material: <span id="material"></span></p>
+  <p>Revision: <span id="revision"></span></p>
   <p>Mass: <span id="mass"></span> kg</p>
 
-  <!-- DELIBERATE CHANGE: this label used to be "Save". -->
+  <!-- PLANTED intended change (made-up commit a1f3c09): this label used to be "Save". -->
   <button id="save">Save file</button>
   <button id="export">Export</button>
+  <button id="show-preview">Show preview</button>
 
   <p>Status: <span id="status">Ready</span></p>
   <div id="preview-area"></div>
@@ -22,25 +25,27 @@
   <script>
     const byId = (id) => document.getElementById(id);
 
-    // Load the part name and mass from the server.
     fetch('/api/part')
       .then((response) => response.json())
       .then((part) => {
         byId('part-name').textContent = part.name;
+        byId('material').textContent = part.material;
+        byId('revision').textContent = part.revision;
         byId('mass').textContent = part.massKg;
       });
 
     byId('save').onclick = () => { byId('status').textContent = 'Saved'; };
     byId('export').onclick = () => { byId('status').textContent = 'Exported'; };
 
-    // DELIBERATE FLAKINESS: the preview appears after 0 to 3 seconds,
-    // but the test only waits 1.5 seconds, so it fails about half the time.
-    setTimeout(() => {
-      const preview = document.createElement('p');
-      preview.id = 'preview';
-      preview.textContent = 'Preview ready';
-      byId('preview-area').append(preview);
-    }, Math.random() * 3000);
+    // The server answers slowly every other time (PLANTED flakiness, see server.js).
+    byId('show-preview').onclick = () => {
+      fetch('/api/part/preview').then(() => {
+        const preview = document.createElement('p');
+        preview.id = 'preview';
+        preview.textContent = 'Preview ready';
+        byId('preview-area').append(preview);
+      });
+    };
   </script>
 </body>
 </html>

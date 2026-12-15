@@ -395,6 +395,7 @@ async function readReport(kind) {
   if (facts?.apiTests) apiNames = new Set(facts.apiTests);
   for (const failure of failures) {
     failure.exchange = facts?.exchanges?.[failure.test];
+    failure.flakyEvidence = facts?.flakyEvidence?.[failure.test];
     const name = facts?.screenshots?.[failure.test];
     if (name) failure.screenshot = `/panel/screenshot/${kind}/${encodeURIComponent(name)}`;
   }
@@ -451,6 +452,7 @@ function failureCard(failure) {
     'div', 'inside',
     make('div', '', make('h3', '', 'Why'), make('p', '', failure.reason)),
     confidenceBar(failure.confidence),
+    ...(failure.flakyEvidence ? [make('p', 'evidence', make('strong', '', 'Flaky evidence: '), failure.flakyEvidence)] : []),
     make('p', 'soft', `Reruns: ${failure.reruns}`)
   );
 
@@ -512,15 +514,18 @@ function problemsCard({ groups, failures }) {
   const statusOf = (test) => failures.find((f) => f.test === test)?.status || 'failed';
   const count = failures.length;
   const title = groups.length < count
-    ? `${count} failures, ${groups.length} ${groups.length === 1 ? 'problem' : 'problems'}`
+    ? `${count} failures → ${groups.length} ${groups.length === 1 ? 'cause' : 'causes'}`
     : `${count} ${count === 1 ? 'failure' : 'failures'}, each with its own cause`;
-  const rows = groups.map(({ label, cause, tests }) => {
+  const rows = groups.map(({ label, cause, why, tests }) => {
     const names = make('span', 'soft', tests.map(shortName).join(', '));
+    const affected = tests.length > 1
+      ? [make('small', 'affected', `1 cause, ${tests.length} tests affected${why ? `: grouped by ${why}` : ''}`)]
+      : [];
     return make(
       'li', '',
       icon(statusOf(tests[0])),
       make('b', 'count', `×${tests.length}`),
-      make('span', 'cause', cause, make('small', '', label.replace('_', ' '))),
+      make('span', 'cause', cause, make('small', '', label.replace('_', ' ')), ...affected),
       names
     );
   });

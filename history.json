@@ -1,13 +1,155 @@
 [
   {
-    "runId": "2026-12-07T09:00:00",
-    "date": "2026-12-07",
+    "runId": "2026-11-24T02:00:00",
+    "date": "2026-11-24",
     "build": "101",
+    "commit": "3c1d9e0",
+    "author": "dev-one",
+    "message": "Add the list of views to the drawing page",
+    "sample": true,
     "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
       "Part page shows the page title": {
         "status": "passed"
       },
       "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
         "status": "passed"
       },
       "Part page starts with status Ready": {
@@ -31,14 +173,156 @@
     }
   },
   {
-    "runId": "2026-12-08T09:00:00",
-    "date": "2026-12-08",
+    "runId": "2026-11-25T02:00:00",
+    "date": "2026-11-25",
     "build": "102",
+    "commit": "7a2f4b1",
+    "author": "dev-three",
+    "message": "Update the export page styles",
+    "sample": true,
     "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
       "Part page shows the page title": {
         "status": "passed"
       },
       "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
         "status": "passed"
       },
       "Part page starts with status Ready": {
@@ -54,8 +338,7 @@
         "status": "passed"
       },
       "Part page shows the preview": {
-        "status": "passed_on_rerun",
-        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1514ms"
+        "status": "passed"
       },
       "Part page reaches the material service": {
         "status": "passed"
@@ -63,14 +346,156 @@
     }
   },
   {
-    "runId": "2026-12-09T09:00:00",
-    "date": "2026-12-09",
+    "runId": "2026-11-26T02:00:00",
+    "date": "2026-11-26",
     "build": "103",
+    "commit": "7a2f4b1",
+    "author": "dev-three",
+    "message": "Update the export page styles",
+    "sample": true,
     "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
       "Part page shows the page title": {
         "status": "passed"
       },
       "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
         "status": "passed"
       },
       "Part page starts with status Ready": {
@@ -86,7 +511,8 @@
         "status": "passed"
       },
       "Part page shows the preview": {
-        "status": "passed"
+        "status": "failed",
+        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1502ms"
       },
       "Part page reaches the material service": {
         "status": "passed"
@@ -94,14 +520,158 @@
     }
   },
   {
-    "runId": "2026-12-10T09:00:00",
-    "date": "2026-12-10",
+    "runId": "2026-11-27T02:00:00",
+    "date": "2026-11-27",
     "build": "104",
+    "commit": "e5b03c7",
+    "author": "dev-two",
+    "message": "Load the assembly parts in one request",
+    "sample": true,
     "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "failed",
+        "error": "Expected values to be strictly equal:\n\n2 !== 3\n"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed_on_rerun",
+        "error": "Export job job-4 was still running after 1000 ms"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
       "Part page shows the page title": {
         "status": "passed"
       },
       "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
         "status": "passed"
       },
       "Part page starts with status Ready": {
@@ -117,8 +687,7 @@
         "status": "passed"
       },
       "Part page shows the preview": {
-        "status": "failed",
-        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1514ms"
+        "status": "passed"
       },
       "Part page reaches the material service": {
         "status": "passed"
@@ -126,14 +695,156 @@
     }
   },
   {
-    "runId": "2026-12-14T16:05:09",
-    "date": "2026-12-14",
-    "build": "local",
+    "runId": "2026-11-28T02:00:00",
+    "date": "2026-11-28",
+    "build": "105",
+    "commit": "91d6a2f",
+    "author": "dev-two",
+    "message": "Fix the missing pin row in the assembly table",
+    "sample": true,
     "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
       "Part page shows the page title": {
         "status": "passed"
       },
       "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
         "status": "passed"
       },
       "Part page starts with status Ready": {
@@ -143,66 +854,171 @@
         "status": "passed"
       },
       "Part page saves the part": {
-        "status": "failed",
-        "error": "no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\"//button[text()='Save']\"}\n  (Session info: chrome=159.0.8154.58)"
+        "status": "passed"
       },
       "Part page shows the correct mass": {
-        "status": "failed",
-        "error": "Expected mass 7.85 but got 0"
-      },
-      "Part page shows the preview": {
         "status": "passed"
-      },
-      "Part page reaches the material service": {
-        "status": "failed",
-        "error": "connect ECONNREFUSED 127.0.0.1:5999"
-      }
-    }
-  },
-  {
-    "runId": "2026-12-14T16:09:28",
-    "date": "2026-12-14",
-    "build": "local",
-    "results": {
-      "Part page shows the page title": {
-        "status": "passed"
-      },
-      "Part page shows the part name": {
-        "status": "passed"
-      },
-      "Part page starts with status Ready": {
-        "status": "passed"
-      },
-      "Part page exports the part": {
-        "status": "passed"
-      },
-      "Part page saves the part": {
-        "status": "failed",
-        "error": "no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\"//button[text()='Save']\"}\n  (Session info: chrome=159.0.8154.58)"
-      },
-      "Part page shows the correct mass": {
-        "status": "failed",
-        "error": "Expected mass 7.85 but got 0"
       },
       "Part page shows the preview": {
         "status": "passed_on_rerun",
-        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1677ms"
+        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1502ms"
       },
       "Part page reaches the material service": {
-        "status": "failed",
-        "error": "connect ECONNREFUSED 127.0.0.1:5999"
+        "status": "passed"
       }
     }
   },
   {
-    "runId": "2026-12-14T16:22:48",
-    "date": "2026-12-14",
-    "build": "local",
+    "runId": "2026-11-30T02:00:00",
+    "date": "2026-11-30",
+    "build": "106",
+    "commit": "91d6a2f",
+    "author": "dev-two",
+    "message": "Fix the missing pin row in the assembly table",
+    "sample": true,
     "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
       "Part page shows the page title": {
         "status": "passed"
       },
       "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
         "status": "passed"
       },
       "Part page starts with status Ready": {
@@ -212,31 +1028,171 @@
         "status": "passed"
       },
       "Part page saves the part": {
-        "status": "failed",
-        "error": "no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\"//button[text()='Save']\"}\n  (Session info: chrome=159.0.8154.58)"
+        "status": "passed"
       },
       "Part page shows the correct mass": {
-        "status": "failed",
-        "error": "Expected mass 7.85 but got 0"
+        "status": "passed"
       },
       "Part page shows the preview": {
         "status": "passed"
       },
       "Part page reaches the material service": {
-        "status": "failed",
-        "error": "connect ECONNREFUSED 127.0.0.1:5999"
+        "status": "passed"
       }
     }
   },
   {
-    "runId": "2026-12-14T17:35:08",
-    "date": "2026-12-14",
-    "build": "local",
+    "runId": "2026-12-01T02:00:00",
+    "date": "2026-12-01",
+    "build": "107",
+    "commit": "4f8e1b3",
+    "author": "dev-five",
+    "message": "Add a password help link to the sign-in page",
+    "sample": true,
     "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "failed",
+        "error": "Export job job-4 was still running after 1000 ms"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
       "Part page shows the page title": {
         "status": "passed"
       },
       "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
         "status": "passed"
       },
       "Part page starts with status Ready": {
@@ -246,20 +1202,1929 @@
         "status": "passed"
       },
       "Part page saves the part": {
-        "status": "failed",
-        "error": "no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\"//button[text()='Save']\"}\n  (Session info: chrome=159.0.8154.58)"
+        "status": "passed"
       },
       "Part page shows the correct mass": {
-        "status": "failed",
-        "error": "Expected mass 7.85 but got 0"
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-02T02:00:00",
+    "date": "2026-12-02",
+    "build": "108",
+    "commit": "c02a9d5",
+    "author": "dev-four",
+    "message": "Tidy the export job queue",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
       },
       "Part page shows the preview": {
         "status": "passed_on_rerun",
-        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1524ms"
+        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1502ms"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-03T02:00:00",
+    "date": "2026-12-03",
+    "build": "109",
+    "commit": "c02a9d5",
+    "author": "dev-four",
+    "message": "Tidy the export job queue",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "failed",
+        "error": "Export job job-4 was still running after 1000 ms"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-04T02:00:00",
+    "date": "2026-12-04",
+    "build": "110",
+    "commit": "6b7c3e8",
+    "author": "dev-one",
+    "message": "Show the revision letter on the part page",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
       },
       "Part page reaches the material service": {
         "status": "failed",
         "error": "connect ECONNREFUSED 127.0.0.1:5999"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-05T02:00:00",
+    "date": "2026-12-05",
+    "build": "111",
+    "commit": "d93f1a4",
+    "author": "dev-three",
+    "message": "Add the sheet size to the drawing API",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "failed",
+        "error": "GET /api/drawings/DRW-1001/pdf returned 504 Gateway Timeout: Render service did not answer within 1000 ms"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed_on_rerun",
+        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1502ms"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-07T02:00:00",
+    "date": "2026-12-07",
+    "build": "112",
+    "commit": "2e6a8c9",
+    "author": "dev-five",
+    "message": "Clearer error message on the sign-in page",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed_on_rerun",
+        "error": "Export job job-4 was still running after 1000 ms"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-08T02:00:00",
+    "date": "2026-12-08",
+    "build": "113",
+    "commit": "8f4d2b6",
+    "author": "dev-four",
+    "message": "Load the part preview in the background",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "failed",
+        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1502ms"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-09T02:00:00",
+    "date": "2026-12-09",
+    "build": "114",
+    "commit": "8f4d2b6",
+    "author": "dev-four",
+    "message": "Load the part preview in the background",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "failed",
+        "error": "Export job job-4 was still running after 1000 ms"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-10T02:00:00",
+    "date": "2026-12-10",
+    "build": "115",
+    "commit": "a07e5d1",
+    "author": "dev-two",
+    "message": "Answer 404 for unknown assemblies",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-11T02:00:00",
+    "date": "2026-12-11",
+    "build": "116",
+    "commit": "5c9b4f2",
+    "author": "dev-one",
+    "message": "Update the text on the export page",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "failed",
+        "error": "Waiting for element to be located By(css selector, *[id=\"preview\"])\nWait timed out after 1502ms"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-12T02:00:00",
+    "date": "2026-12-12",
+    "build": "117",
+    "commit": "5c9b4f2",
+    "author": "dev-one",
+    "message": "Update the text on the export page",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed_on_rerun",
+        "error": "Export job job-4 was still running after 1000 ms"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "runId": "2026-12-13T02:00:00",
+    "date": "2026-12-13",
+    "build": "118",
+    "commit": "f1e6c80",
+    "author": "dev-three",
+    "message": "Show the export file name",
+    "sample": true,
+    "results": {
+      "Assembly API returns the assembly name": {
+        "status": "passed"
+      },
+      "Assembly API lists the assembly parts": {
+        "status": "passed"
+      },
+      "Assembly API returns the total part count": {
+        "status": "passed"
+      },
+      "Assembly API returns the total mass of the assembly": {
+        "status": "passed"
+      },
+      "Assembly API returns 404 for an unknown assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the assembly name": {
+        "status": "passed"
+      },
+      "Assembly page lists the parts of the assembly": {
+        "status": "passed"
+      },
+      "Assembly page shows the quantity of each part": {
+        "status": "passed"
+      },
+      "Assembly page shows the number of parts in total": {
+        "status": "passed"
+      },
+      "Assembly page highlights a part when it is clicked": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing number": {
+        "status": "passed"
+      },
+      "Drawing API returns the sheet size": {
+        "status": "passed"
+      },
+      "Drawing API returns the drawing views": {
+        "status": "passed"
+      },
+      "Drawing API renders the drawing as PDF": {
+        "status": "passed"
+      },
+      "Drawing API returns 404 for an unknown drawing": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing number": {
+        "status": "passed"
+      },
+      "Drawing page shows the sheet size": {
+        "status": "passed"
+      },
+      "Drawing page shows the default scale": {
+        "status": "passed"
+      },
+      "Drawing page shows the drawing revision": {
+        "status": "passed"
+      },
+      "Drawing page lists the drawing views": {
+        "status": "passed"
+      },
+      "Export API starts an export job": {
+        "status": "passed"
+      },
+      "Export API returns the file type of an export": {
+        "status": "passed"
+      },
+      "Export API returns the export file name": {
+        "status": "passed"
+      },
+      "Export API finishes a STEP export": {
+        "status": "passed"
+      },
+      "Export API refuses an unknown export format": {
+        "status": "passed"
+      },
+      "Export page lists the export formats": {
+        "status": "passed"
+      },
+      "Export page selects STEP by default": {
+        "status": "passed"
+      },
+      "Export page shows the export file name": {
+        "status": "passed"
+      },
+      "Export page changes the file name with the format": {
+        "status": "passed"
+      },
+      "Export page starts an export": {
+        "status": "passed"
+      },
+      "Login API returns a session for a valid account": {
+        "status": "passed"
+      },
+      "Login API refuses a wrong password": {
+        "status": "passed"
+      },
+      "Login API refuses an empty user name": {
+        "status": "passed"
+      },
+      "Login API signs out": {
+        "status": "passed"
+      },
+      "Login page shows the sign-in form": {
+        "status": "passed"
+      },
+      "Login page signs in with a valid account": {
+        "status": "passed"
+      },
+      "Login page shows an error for a wrong password": {
+        "status": "passed"
+      },
+      "Login page hides the password while typing": {
+        "status": "passed"
+      },
+      "Login page links to password help": {
+        "status": "passed"
+      },
+      "Part API returns the part name": {
+        "status": "passed"
+      },
+      "Part API returns the part material": {
+        "status": "passed"
+      },
+      "Part API returns the part mass in kg": {
+        "status": "passed"
+      },
+      "Part API lists the part revisions": {
+        "status": "passed"
+      },
+      "Part API returns 404 for an unknown part": {
+        "status": "passed"
+      },
+      "Part page shows the page title": {
+        "status": "passed"
+      },
+      "Part page shows the part name": {
+        "status": "passed"
+      },
+      "Part page shows the material": {
+        "status": "passed"
+      },
+      "Part page shows the revision letter": {
+        "status": "passed"
+      },
+      "Part page starts with status Ready": {
+        "status": "passed"
+      },
+      "Part page exports the part": {
+        "status": "passed"
+      },
+      "Part page saves the part": {
+        "status": "passed"
+      },
+      "Part page shows the correct mass": {
+        "status": "passed"
+      },
+      "Part page shows the preview": {
+        "status": "passed"
+      },
+      "Part page reaches the material service": {
+        "status": "passed"
       }
     }
   }

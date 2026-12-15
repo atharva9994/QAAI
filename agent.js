@@ -28,10 +28,10 @@ const { suggest, fixWords, buildSummary, buildBugReport } = require('./lib/repor
 const { buildDashboard } = require('./lib/dashboard');
 
 const RESULTS_FILE = path.join(__dirname, 'reports', 'results.xml');
-// The tests save a screenshot of each failure here (see tests/part-page.test.js).
+// The tests save a screenshot of each failure here (see tests/support/browser.js).
 const SCREENSHOT_DIR =
   process.env.SCREENSHOT_DIR || path.join(__dirname, 'reports', 'screenshots');
-// The API tests save the request and response of each failure here (see tests/part-api.test.js).
+// The API tests save the request and response of each failure here (see tests/support/api.js).
 const EXCHANGE_DIR =
   process.env.API_EXCHANGE_DIR || path.join(__dirname, 'reports', 'api-exchanges');
 const CHANGES_FILE = path.join(__dirname, 'recent-changes.json');
@@ -182,6 +182,8 @@ async function main() {
     recentChanges,
     reviews,
     apiTests,
+    // The past builds were made by scripts/sample-history.js.
+    sampleData: history.some((past) => past.sample),
   };
 
   // 4. Write the outputs.
@@ -196,7 +198,7 @@ async function main() {
   const bugGroups = new Map();
   for (const [i, review] of reviews.entries()) {
     if (review.result !== 'bug confirmed') continue;
-    const key = review.causeId || `test:${review.test}`;
+    const key = review.causeId || (review.causeGroup && `group:${review.causeGroup[0]}`) || `test:${review.test}`;
     if (!bugGroups.has(key)) bugGroups.set(key, []);
     bugGroups.get(key).push({
       review,
@@ -292,13 +294,21 @@ async function main() {
     screenshots,
     apiTests,
     exchanges,
+    // The stricter flaky rule's evidence: a pass and a fail on the same commit.
+    flakyEvidence: Object.fromEntries(
+      reviews.filter((r) => r.flakyEvidence).map((r) => [r.test, r.flakyEvidence])
+    ),
     groups: groupFailures(reviews.map((review, i) => ({
       test: review.test,
       label: review.label,
       error: failures[i].error,
       cause: review.shortCause,
-      // Tests in one bug report are one problem.
-      sameAs: review.output?.startsWith('bugs/') ? review.output : undefined,
+      why: review.groupedBy,
+      // Tests in one bug report are one problem, and so are the tests that were
+      // grouped before Claude was asked, or that Claude gave the same cause.
+      sameAs: review.output?.startsWith('bugs/')
+        ? review.output
+        : (review.causeGroup && `group:${review.causeGroup[0]}`) || (review.causeId && `cause:${review.causeId}`),
     }))),
   };
   fs.writeFileSync(path.join(outputDir, 'run.json'), JSON.stringify(facts, null, 2) + '\n');

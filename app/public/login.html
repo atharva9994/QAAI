@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in - CAD Sample</title>
+  <link rel="stylesheet" href="/sample.css">
+</head>
+<body>
+  <p class="sample-banner"><strong>Sample data.</strong> A made-up CAD app for a demo. No real product, company or person.</p>
+  <nav><a href="/login.html">Login</a><a href="/">Part</a><a href="/assembly.html">Assembly</a><a href="/drawing.html">Drawing</a><a href="/export.html">Export</a></nav>
+
+  <h1>Sign in</h1>
+  <form id="sign-in-form">
+    <label>User name <input id="username" autocomplete="username"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+    <button id="sign-in" type="submit">Sign in</button>
+  </form>
+  <p id="message" role="status"></p>
+  <p><a id="password-help" href="#">Forgot password?</a></p>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    byId('sign-in-form').onsubmit = async (event) => {
+      event.preventDefault();
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: byId('username').value, password: byId('password').value }),
+      });
+      const body = await response.json();
+      byId('message').textContent = response.ok ? `Signed in as ${body.user}` : body.error;
+    };
+  </script>
+</body>
+</html>

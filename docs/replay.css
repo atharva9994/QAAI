@@ -347,3 +347,29 @@ footer { text-align: center; padding: 0 24px 40px; }
   .plug-flow > li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -18px; margin: 0 0 0 -5px; transform: rotate(135deg); }
   .tour { bottom: 10px; }
 }
+
+/* ---------- Sample data, grouping, evidence, accuracy, scale ---------- */
+.sample-note { margin: 0 0 8px; font-size: 14px; color: var(--soft); }
+.sample-note .tag { margin-right: 6px; border-color: var(--warning); color: var(--ink); }
+.problems li.many { background: var(--accent-soft); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+.problems .affected { color: var(--accent); font-weight: 600; margin-top: 2px; }
+.chip.grouped { outline: 2px solid var(--accent); outline-offset: 1px; }
+.flaky-evidence, .group-note { font-size: 14px; background: var(--raised); border-left: 3px solid var(--warning); padding: 6px 10px; margin: 8px 0; border-radius: 0 6px 6px 0; }
+.group-note { border-left-color: var(--accent); }
+.impact > .scale { grid-column: 1 / -1; }
+.scale .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.scale ul { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.scale li span { display: block; font-size: 13px; color: var(--soft); }
+.accuracy .big strong { font-size: 32px; font-weight: 600; }
+.accuracy .by-label { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+.accuracy .by-label li { background: var(--raised); border-radius: 6px; padding: 3px 10px; font-size: 13px; }
+.accuracy .by-label b { margin-right: 6px; }
+.accuracy h3 { font-size: 15px; margin: 6px 0; }
+.accuracy .mismatches { list-style: none; padding: 0; }
+.accuracy .mismatches li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.accuracy .mismatches .name { flex: 1 1 220px; }
+.accuracy .mismatches .why { flex-basis: 100%; margin: 0 0 0 26px; font-size: 13px; }
+.history-grid th small { display: block; font-size: 11px; font-family: ui-monospace, monospace; }
+@media (max-width: 700px) {
+  .scale ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

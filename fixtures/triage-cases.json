@@ -1,5 +1,17 @@
 {
-  "note": "Made-up failures with the label that a person would choose. Used by the accuracy check.",
+  "note": "SAMPLE DATA: made-up failures with the label that a person would choose. Used by the accuracy check. pastResults[i] is the result in build i + 1, and commits[i] is the commit of that build (a commit used twice is a nightly rebuild).",
+  "commits": [
+    "1a2b3c4",
+    "2b3c4d5",
+    "2b3c4d5",
+    "3c4d5e6",
+    "4d5e6f7",
+    "4d5e6f7",
+    "5e6f708",
+    "6f70819",
+    "6f70819",
+    "708192a"
+  ],
   "recentChanges": [
     {
       "id": "d10a7e2",
@@ -26,6 +38,71 @@
       "message": "Simplify the invoice total calculation",
       "files": [
         "server/invoice.js"
+      ]
+    },
+    {
+      "id": "a31c0a7",
+      "date": "2026-12-05",
+      "author": "dev-two",
+      "message": "Return the order status in capitals, as agreed with the mobile team",
+      "files": [
+        "server/orders.js"
+      ]
+    },
+    {
+      "id": "b52e9b1",
+      "date": "2026-12-05",
+      "author": "dev-three",
+      "message": "Move the theme switch into the profile menu",
+      "files": [
+        "web/settings.html",
+        "web/profile-menu.html"
+      ]
+    },
+    {
+      "id": "c7d04f3",
+      "date": "2026-12-05",
+      "author": "dev-one",
+      "message": "Show all dates in ISO format (YYYY-MM-DD)",
+      "files": [
+        "web/invoice.html",
+        "web/orders.html"
+      ]
+    },
+    {
+      "id": "d18a6c2",
+      "date": "2026-12-05",
+      "author": "dev-five",
+      "message": "Rename qty to quantity in the cart API",
+      "files": [
+        "server/cart.js"
+      ]
+    },
+    {
+      "id": "e90f2e5",
+      "date": "2026-12-04",
+      "author": "dev-four",
+      "message": "Update the discount rules for bulk orders",
+      "files": [
+        "server/discounts.js"
+      ]
+    },
+    {
+      "id": "f2b7d84",
+      "date": "2026-12-04",
+      "author": "dev-two",
+      "message": "Refactor the profile form save handler",
+      "files": [
+        "web/profile.js"
+      ]
+    },
+    {
+      "id": "06c3a19",
+      "date": "2026-12-04",
+      "author": "dev-three",
+      "message": "Simplify order validation",
+      "files": [
+        "server/orders.js"
       ]
     }
   ],
@@ -69,6 +146,60 @@
       "testCode": "it('Order page shows the stock level', async function () {\n  const status = await getStatusCode(STOCK_HEALTH_URL);\n  assert.strictEqual(status, 200);\n});"
     },
     {
+      "name": "Account API returns the profile",
+      "expected": "environment",
+      "error": "GET /api/profile returned 401 Unauthorized: Token expired",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Account API returns the profile', async function () {\n  const response = await call('GET', '/api/profile', { headers: { Authorization: `Bearer ${TEST_TOKEN}` } });\n  assert.strictEqual(response.status, 200, `GET /api/profile returned ${response.status} ${response.statusText}: ${response.body.error}`);\n});"
+    },
+    {
+      "name": "Report page renders the chart",
+      "expected": "environment",
+      "error": "GET /api/report/chart returned 504 Gateway Timeout: Chart service did not answer within 2000 ms",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Report page renders the chart', async function () {\n  const response = await call('GET', '/api/report/chart');\n  assert.strictEqual(response.status, 200, `GET /api/report/chart returned ${response.status} ${response.statusText}: ${response.body.error}`);\n});"
+    },
+    {
+      "name": "Upload page accepts a file",
+      "expected": "environment",
+      "error": "ENOSPC: no space left on device, write '/tmp/upload-test/sample-1.bin'",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Upload page accepts a file', async function () {\n  const file = writeSampleFile('/tmp/upload-test/sample-1.bin', 1024);\n  await driver.findElement(By.id('file')).sendKeys(file);\n  await driver.wait(until.elementLocated(By.css('.upload-done')), 5000);\n});"
+    },
+    {
       "name": "Order page deletes an order",
       "expected": "expected_change",
       "error": "no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\"//button[text()='Delete']\"}",
@@ -94,6 +225,78 @@
       "testCode": "it('Order page shows the heading', async function () {\n  const heading = await driver.findElement(By.css('h1')).getText();\n  assert.strictEqual(heading, 'My orders');\n});"
     },
     {
+      "name": "Order API returns the order status",
+      "expected": "expected_change",
+      "error": "Expected status 'open' but got 'OPEN'",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Order API returns the order status', async function () {\n  const response = await call('GET', '/api/orders/1042');\n  assert.strictEqual(response.body.status, 'open', `Expected status 'open' but got '${response.body.status}'`);\n});"
+    },
+    {
+      "name": "Settings page shows the theme switch",
+      "expected": "expected_change",
+      "error": "no such element: Unable to locate element: {\"method\":\"css selector\",\"selector\":\"#settings #theme-toggle\"}",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Settings page shows the theme switch', async function () {\n  const toggle = await driver.findElement(By.css('#settings #theme-toggle'));\n  assert.ok(await toggle.isDisplayed());\n});"
+    },
+    {
+      "name": "Invoice page shows the due date",
+      "expected": "expected_change",
+      "error": "Expected due date '15/01/2027' but got '2027-01-15'",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Invoice page shows the due date', async function () {\n  const due = await driver.findElement(By.id('due-date')).getText();\n  assert.strictEqual(due, '15/01/2027', `Expected due date '15/01/2027' but got '${due}'`);\n});"
+    },
+    {
+      "name": "Cart API lists the items",
+      "expected": "expected_change",
+      "error": "Expected items[0].qty to be 2 but got undefined",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Cart API lists the items', async function () {\n  const response = await call('GET', '/api/cart');\n  assert.strictEqual(response.body.items[0].qty, 2, `Expected items[0].qty to be 2 but got ${response.body.items[0].qty}`);\n});"
+    },
+    {
       "name": "Invoice adds the tax",
       "expected": "real_bug",
       "error": "Expected total 119.00 but got 100.00",
@@ -117,6 +320,96 @@
         "failed"
       ],
       "testCode": "it('Order list sorts by date', async function () {\n  await driver.findElement(By.id('sort-date')).click();\n  assert.deepStrictEqual(await dateColumn(), ['2026-03-01', '2026-02-01', '2026-01-01']);\n});"
+    },
+    {
+      "name": "Invoice API returns the total with tax",
+      "expected": "real_bug",
+      "error": "Expected total 119.00 but got 100.00",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Invoice API returns the total with tax', async function () {\n  const response = await call('GET', '/api/invoices/7');\n  const total = response.body.total.toFixed(2);\n  assert.strictEqual(total, '119.00', `Expected total 119.00 but got ${total}`);\n});"
+    },
+    {
+      "name": "Cart page shows the discount",
+      "expected": "real_bug",
+      "error": "Expected discount '10%' but got '0%'",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Cart page shows the discount', async function () {\n  await addToCart('SAMPLE-ITEM', 12); // 12 items get the bulk discount\n  const discount = await driver.findElement(By.id('discount')).getText();\n  assert.strictEqual(discount, '10%', `Expected discount '10%' but got '${discount}'`);\n});"
+    },
+    {
+      "name": "Profile page saves the phone number",
+      "expected": "real_bug",
+      "error": "Expected phone '+1 555 0100' after reload but got ''",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Profile page saves the phone number', async function () {\n  await driver.findElement(By.id('phone')).sendKeys('+1 555 0100');\n  await driver.findElement(By.id('save-profile')).click();\n  await driver.navigate().refresh();\n  const phone = await driver.findElement(By.id('phone')).getAttribute('value');\n  assert.strictEqual(phone, '+1 555 0100', `Expected phone '+1 555 0100' after reload but got '${phone}'`);\n});"
+    },
+    {
+      "name": "Order API rejects a negative quantity",
+      "expected": "real_bug",
+      "error": "POST /api/orders returned 201 Created, but 400 was expected for quantity -1",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Order API rejects a negative quantity', async function () {\n  const response = await call('POST', '/api/orders', { body: { item: 'SAMPLE-ITEM', quantity: -1 } });\n  assert.strictEqual(response.status, 400, `POST /api/orders returned ${response.status} ${response.statusText}, but 400 was expected for quantity -1`);\n});"
+    },
+    {
+      "name": "Invoice page shows the currency",
+      "expected": "real_bug",
+      "error": "Expected amount '€119.00' but got '€NaN'",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Invoice page shows the currency', async function () {\n  const amount = await driver.findElement(By.id('amount')).getText();\n  assert.strictEqual(amount, '€119.00', `Expected amount '€119.00' but got '${amount}'`);\n});"
     },
     {
       "name": "Order page opens the print dialog",
@@ -151,11 +444,119 @@
       "testCode": "it('Order list loads the next page', async function () {\n  const row = await driver.findElement(By.css('tr.order'));\n  await driver.findElement(By.id('next')).click();\n  await row.getText();\n});"
     },
     {
+      "name": "Dashboard shows the notifications",
+      "expected": "flaky",
+      "error": "Waiting for element to be located By(css selector, #notifications li)\nWait timed out after 2004ms",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ],
+      "testCode": "it('Dashboard shows the notifications', async function () {\n  await driver.wait(until.elementLocated(By.css('#notifications li')), 2000);\n});"
+    },
+    {
+      "name": "Upload API returns the thumbnail",
+      "expected": "flaky",
+      "error": "Expected thumbnail state 'ready' but got 'processing'",
+      "pastResults": [
+        "passed",
+        "passed_on_rerun",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Upload API returns the thumbnail', async function () {\n  const upload = await call('POST', '/api/uploads', { body: SAMPLE_IMAGE });\n  await sleep(500);\n  const response = await call('GET', `/api/uploads/${upload.body.id}/thumbnail`);\n  assert.strictEqual(response.body.state, 'ready', `Expected thumbnail state 'ready' but got '${response.body.state}'`);\n});"
+    },
+    {
+      "name": "Checkout page shows the confirmation",
+      "expected": "flaky",
+      "error": "stale element reference: stale element not found in the current frame",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed_on_rerun",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Checkout page shows the confirmation', async function () {\n  const button = await driver.findElement(By.id('pay'));\n  await button.click();\n  await button.click(); // the page re-renders after the first click\n  assert.ok(await driver.findElement(By.id('confirmation')).isDisplayed());\n});"
+    },
+    {
       "name": "Settings page keeps the language",
       "expected": "unsure",
       "error": "Error: unexpected state",
       "pastResults": [],
       "testCode": "it('Settings page keeps the language', async function () {\n  await runScenario('language');\n});"
+    },
+    {
+      "name": "Report page shows the monthly total",
+      "expected": "unsure",
+      "error": "Expected monthly total '4,210' but got '4,195'",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Report page shows the monthly total', async function () {\n  // The numbers come from the shared test database.\n  const total = await driver.findElement(By.id('monthly-total')).getText();\n  assert.strictEqual(total, '4,210', `Expected monthly total '4,210' but got '${total}'`);\n});"
+    },
+    {
+      "name": "Order page shows the delivery estimate",
+      "expected": "unsure",
+      "error": "Expected delivery estimate 'Tomorrow' but got 'In 2 days'",
+      "pastResults": [
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Order page shows the delivery estimate', async function () {\n  const estimate = await driver.findElement(By.id('delivery')).getText();\n  assert.strictEqual(estimate, 'Tomorrow', `Expected delivery estimate 'Tomorrow' but got '${estimate}'`);\n});"
+    },
+    {
+      "name": "Help page opens the chat window",
+      "expected": "unsure",
+      "error": "JavascriptError: javascript error: Script error.",
+      "pastResults": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "testCode": "it('Help page opens the chat window', async function () {\n  await driver.findElement(By.id('open-chat')).click();\n  assert.ok(await driver.findElement(By.id('chat-window')).isDisplayed());\n});"
     }
   ]
 }

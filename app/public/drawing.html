@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Drawing - CAD Sample</title>
+  <link rel="stylesheet" href="/sample.css">
+</head>
+<body>
+  <p class="sample-banner"><strong>Sample data.</strong> A made-up CAD app for a demo. No real product, company or person.</p>
+  <nav><a href="/login.html">Login</a><a href="/">Part</a><a href="/assembly.html">Assembly</a><a href="/drawing.html">Drawing</a><a href="/export.html">Export</a></nav>
+
+  <h1>Drawing <span id="drawing-number"></span></h1>
+  <p>Title: <span id="drawing-title"></span></p>
+  <p>Sheet size: <span id="sheet-size"></span></p>
+  <p>Scale: <span id="scale"></span></p>
+  <p>Revision: <span id="revision"></span></p>
+  <h2>Views</h2>
+  <ul id="views"></ul>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    fetch('/api/drawings/DRW-1001')
+      .then((response) => response.json())
+      .then((drawing) => {
+        byId('drawing-number').textContent = drawing.number;
+        byId('drawing-title').textContent = drawing.title;
+        byId('sheet-size').textContent = drawing.sheetSize;
+        byId('scale').textContent = drawing.defaultScale;
+        byId('revision').textContent = drawing.revision;
+        for (const view of drawing.views) {
+          const item = document.createElement('li');
+          item.textContent = view;
+          byId('views').append(item);
+        }
+      });
+  </script>
+</body>
+</html>

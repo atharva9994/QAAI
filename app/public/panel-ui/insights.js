@@ -115,23 +115,34 @@ function showAccuracy(result) {
   if (!result) return;
   const { matched, checked, total, cases, dryRun, error, api, time } = result;
   const words = (label) => label.replace('_', ' ');
-  const rows = cases.map((c) => {
+  const row = (c) => {
     const right = c.got === c.expected;
     const status = c.got === null ? 'not_run' : right ? 'passed' : 'failed';
     let answer = words(c.expected);
     if (c.got === null) answer = 'not asked';
     else if (!right) answer = `${words(c.got)}, should be ${words(c.expected)}`;
     return make('li', '', icon(status), make('span', 'name', c.name), make('span', 'soft', answer));
+  };
+  // The mismatches come first, with Claude's reason, so a person can judge them.
+  const wrong = cases.filter((c) => c.got !== null && c.got !== c.expected);
+  const mismatches = wrong.map((c) => {
+    const item = row(c);
+    if (c.reason) item.append(make('p', 'soft why', c.reason));
+    return item;
   });
   let note = '';
-  if (dryRun) note = `Dry run: only the fixed rule was checked. The other ${total - checked} cases need Claude.`;
+  if (dryRun) note = `Dry run: only the fixed rules were checked. The other ${total - checked} cases need Claude.`;
   else if (error) note = `${total - checked} cases got no answer. ${error}`;
 
+  const all = make('details', 'all-cases', make('summary', '', `All ${total} cases`), make('ul', 'cases', ...cases.map(row)));
   byId('accuracy-body').replaceChildren(
-    make('p', 'big', make('strong', '', `${matched} of ${checked}`), ' matched'),
+    make('p', 'big', make('strong', '', `${matched} of ${checked}`), ' matched', make('em', 'tag', 'Sample data')),
     ...(note ? [make('p', 'soft', note)] : []),
-    make('ul', 'cases', ...rows),
-    make('p', 'soft', `${total} made-up failures. ${costText(api)}, ${new Date(time).toLocaleString()}.`)
+    ...(wrong.length > 0
+      ? [make('h3', '', `Mismatches · ${wrong.length}`), make('ul', 'cases mismatches', ...mismatches)]
+      : checked > 0 ? [make('p', 'soft', 'No mismatches.')] : []),
+    all,
+    make('p', 'soft', `${total} made-up failures with known labels. ${costText(api)}, ${new Date(time).toLocaleString()}.`)
   );
 }
 
@@ -142,7 +153,7 @@ const TASK_VIEWS = { accuracy: showAccuracy };
 // Says what a click will cost, because that depends on the dry run switch.
 function showTaskCosts() {
   const dry = byId('dry').checked;
-  byId('accuracy-cost').textContent = dry ? 'Dry run: rule only, free' : 'Uses 1 API call';
+  byId('accuracy-cost').textContent = dry ? 'Dry run: rules only, free' : 'Uses 1 API call';
 }
 
 async function startTask(name) {

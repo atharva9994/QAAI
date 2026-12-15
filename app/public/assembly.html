@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Assembly - CAD Sample</title>
+  <link rel="stylesheet" href="/sample.css">
+</head>
+<body>
+  <p class="sample-banner"><strong>Sample data.</strong> A made-up CAD app for a demo. No real product, company or person.</p>
+  <nav><a href="/login.html">Login</a><a href="/">Part</a><a href="/assembly.html">Assembly</a><a href="/drawing.html">Drawing</a><a href="/export.html">Export</a></nav>
+
+  <h1 id="assembly-name"></h1>
+  <table>
+    <thead><tr><th>Part</th><th>Quantity</th><th>Mass (kg)</th></tr></thead>
+    <tbody id="parts"></tbody>
+  </table>
+  <p>Parts in total: <span id="part-count"></span></p>
+  <p>Total mass: <span id="total-mass"></span> kg</p>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    fetch('/api/assemblies/hinge')
+      .then((response) => response.json())
+      .then((assembly) => {
+        byId('assembly-name').textContent = assembly.name;
+        for (const part of assembly.parts) {
+          const row = document.createElement('tr');
+          row.className = 'part-row';
+          for (const [name, value] of [['part-name', part.name], ['quantity', part.quantity], ['mass', part.massKg]]) {
+            const cell = document.createElement('td');
+            cell.className = name;
+            cell.textContent = value;
+            row.append(cell);
+          }
+          row.onclick = () => {
+            document.querySelectorAll('.part-row').forEach((r) => r.classList.remove('selected'));
+            row.classList.add('selected');
+          };
+          byId('parts').append(row);
+        }
+        byId('part-count').textContent = assembly.partCount;
+        byId('total-mass').textContent = assembly.totalMassKg;
+      });
+  </script>
+</body>
+</html>

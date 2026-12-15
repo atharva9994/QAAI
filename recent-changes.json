@@ -1,23 +1,51 @@
 [
   {
     "id": "a1f3c09",
-    "date": "2026-12-11",
+    "date": "2026-12-14",
     "author": "dev-one",
     "message": "Rename the Save button to 'Save file' on the part page",
     "files": ["app/public/index.html"]
   },
   {
     "id": "b72e4d1",
-    "date": "2026-12-11",
+    "date": "2026-12-14",
     "author": "dev-two",
-    "message": "Refactor the part API and move unit conversion into a helper",
+    "message": "Refactor the part and assembly API and move unit conversion into a helper",
     "files": ["app/server.js"]
   },
   {
+    "id": "d4e88f0",
+    "date": "2026-12-14",
+    "author": "dev-three",
+    "message": "Make 1:2 the default drawing scale for A3 sheets",
+    "files": ["app/server.js"]
+  },
+  {
+    "id": "e19b7c3",
+    "date": "2026-12-14",
+    "author": "dev-two",
+    "message": "Rename the fileType field to format in the export API response",
+    "files": ["app/server.js"]
+  },
+  {
+    "id": "e7c21aa",
+    "date": "2026-12-14",
+    "author": "dev-four",
+    "message": "Read the export format list from the settings service instead of a fixed list",
+    "files": ["app/server.js"]
+  },
+  {
+    "id": "f2b6a90",
+    "date": "2026-12-14",
+    "author": "dev-four",
+    "message": "Docs: mark IGES export as legacy, removal planned for a later release",
+    "files": ["docs/export-formats.md"]
+  },
+  {
     "id": "c5580ab",
-    "date": "2026-12-10",
+    "date": "2026-12-14",
     "author": "dev-one",
     "message": "Adjust page spacing and fonts",
-    "files": ["app/public/index.html"]
+    "files": ["app/public/sample.css"]
   }
 ]

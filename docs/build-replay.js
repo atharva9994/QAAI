@@ -79,12 +79,44 @@ function main() {
   const saved = exists('investigations.json') ? readJson('investigations.json') : {};
   const investigations = Object.values(saved).filter((r) => r.runId === runId && !r.dryRun);
 
-  // The past runs, for the grid. Only the results, no error texts.
-  const history = readJson('history.json').slice(-10).map((r) => ({
+  // The past runs, for the grid: the sample builds and this run. Only the
+  // results and the made-up commits, no error texts.
+  const history = readJson('history.json').slice(-19).map((r) => ({
     date: r.date,
     build: r.build,
+    commit: r.commit,
+    author: r.author,
+    message: r.message,
     results: Object.fromEntries(Object.entries(r.results).map(([test, v]) => [test, v.status])),
   }));
+
+  // The accuracy check on labelled sample failures, if a real one was run.
+  let accuracy = null;
+  if (exists('accuracy.json')) {
+    const a = readJson('accuracy.json');
+    if (!a.dryRun) {
+      const byLabel = {};
+      for (const c of a.cases) {
+        byLabel[c.expected] ??= { matched: 0, total: 0 };
+        byLabel[c.expected].total += 1;
+        if (c.got === c.expected) byLabel[c.expected].matched += 1;
+      }
+      const ruled = a.cases.filter((c) => c.decidedBy === 'rule').length;
+      accuracy = {
+        time: a.time,
+        matched: a.matched,
+        checked: a.checked,
+        total: a.total,
+        byLabel,
+        // One question per group of failures, for the ones the rules did not answer.
+        questions: a.causes - ruled,
+        costUsd: a.api?.costUsd || 0,
+        mismatches: a.cases
+          .filter((c) => c.got !== null && c.got !== c.expected)
+          .map((c) => ({ name: c.name, expected: c.expected, got: c.got, reason: c.reason })),
+      };
+    }
+  }
 
   const nextSteps = read('summary.md').match(/\*\*Next steps:\*\* (.+)/)?.[1] || '';
 
@@ -100,6 +132,8 @@ function main() {
       confidence: r.confidence, reason: r.reason, shortCause: r.shortCause,
       reruns: r.reruns, result: r.result, group: r.group, output: r.output,
       fix: r.fix, error: (r.error || '').split('\n')[0].replace(/\s*\(Session info.*$/, ''),
+      flakyEvidence: r.flakyEvidence, causeGroup: r.causeGroup, groupedBy: r.groupedBy,
+      suspectedCommit: r.suspectedCommit,
     })),
     facts: {
       triaged: facts.triaged, toPerson: facts.toPerson, agentMs: facts.agentMs,
@@ -111,6 +145,8 @@ function main() {
     diffs,
     investigations,
     history,
+    accuracy,
+    sampleData: true,
     recentChanges: readJson('recent-changes.json'),
   };
 

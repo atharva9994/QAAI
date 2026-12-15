@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Export - CAD Sample</title>
+  <link rel="stylesheet" href="/sample.css">
+</head>
+<body>
+  <p class="sample-banner"><strong>Sample data.</strong> A made-up CAD app for a demo. No real product, company or person.</p>
+  <nav><a href="/login.html">Login</a><a href="/">Part</a><a href="/assembly.html">Assembly</a><a href="/drawing.html">Drawing</a><a href="/export.html">Export</a></nav>
+
+  <h1>Export Demo Bracket</h1>
+  <label>Format <select id="format"></select></label>
+  <p>File name: <span id="file-name"></span></p>
+  <button id="start-export">Start export</button>
+  <p>Status: <span id="export-status">Not started</span></p>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const showFileName = () => {
+      byId('file-name').textContent = `demo-bracket.${byId('format').value.toLowerCase()}`;
+    };
+    fetch('/api/export/formats')
+      .then((response) => response.json())
+      .then(({ formats }) => {
+        for (const format of formats) {
+          const option = document.createElement('option');
+          option.textContent = format;
+          byId('format').append(option);
+        }
+        byId('format').value = 'STEP';
+        showFileName();
+      });
+    byId('format').onchange = showFileName;
+    byId('start-export').onclick = () => { byId('export-status').textContent = 'Export started'; };
+  </script>
+</body>
+</html>

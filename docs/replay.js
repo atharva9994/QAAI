@@ -88,15 +88,18 @@ function labelConfidence(label, value) {
   return element;
 }
 const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, '0')}`;
-const prefixes = ['Part page ', 'Part API '];
-const shortName = (name) => {
-  const prefix = prefixes.find((p) => name.startsWith(p));
-  return prefix ? name.slice(prefix.length) : name;
-};
+// The suite name (for example "Part page") is part of the name, because there are several.
+const shortName = (name) => name;
 const isApi = (name) => D.tests.find((t) => t.name === name)?.api;
 const reviewOf = (test) => D.reviews.find((r) => r.test === test);
 const groupStatus = { needs_person: 'failed', passed_on_rerun: 'passed_on_rerun', test_update: 'test_update' };
 const isLane = (key) => LANES.some((l) => l.label === key);
+// Groups of failures that simple checks joined before Claude was asked (see lib/causes.js).
+const causeGroups = () => {
+  const seen = new Set();
+  return D.reviews.filter((r) => r.causeGroup && !seen.has(r.causeGroup[0]) && seen.add(r.causeGroup[0]));
+};
+const causeCount = () => (D.facts.groups || []).length || D.reviews.length;
 
 // While the final state is drawn at once, nothing moves.
 let instant = false;
@@ -153,7 +156,7 @@ function drawFlow() {
     make('ol', 'stations',
       station('tests', 'Tests', 'Failed checks', 2),
       station('rule', 'Rules', 'Free, fixed checks', 3),
-      station('claude', 'Claude', 'One call for the rest', 3),
+      station('claude', 'Claude', 'One question per group', 3),
       station('reruns', 'Reruns', 'Glitches only', 4)),
     outcome);
   chips.clear();
@@ -250,8 +253,8 @@ function timeline() {
     caption(`<b>Run tests</b> · ${D.tests.length} checks: ${D.tests.length - api} in Chrome, ${api} on the API. Each failure becomes a chip.`, true);
   });
   for (const test of D.tests) {
-    at(110, () => { testStatus.set(test.name, 'running'); drawTests(); });
-    at(240, () => {
+    at(50, () => { testStatus.set(test.name, 'running'); drawTests(); });
+    at(110, () => {
       testStatus.set(test.name, test.passed ? 'passed' : 'failed');
       drawTests();
       if (!test.passed) addChip(reviewOf(test.name));
@@ -274,10 +277,21 @@ function timeline() {
       feed(`${shortName(r.test)} → ${words(r.label)}`, { decidedBy: r.decidedBy, confidence: r.confidence });
     });
   }
+  const groups = causeGroups();
+  if (groups.length) {
+    at(900, () => caption(`<b>Grouping</b> · Before asking Claude, simple checks look for failures with one cause: the same wrong value, endpoint, page element or error.`, true));
+  }
+  for (const g of groups) {
+    at(900, () => {
+      for (const test of g.causeGroup) chips.get(test)?.classList.add('grouped');
+      feed(`Grouped ${g.causeGroup.length} failures by ${g.groupedBy}: 1 cause, ${g.causeGroup.length} tests affected.`, { status: 'passed' });
+    });
+  }
   if (byClaude.length) {
+    const questions = byClaude.length - groups.reduce((sum, g) => sum + g.causeGroup.length - 1, 0);
     at(700, () => {
       byClaude.forEach((r) => moveChip(r.test, 'claude'));
-      feed(`Asking Claude about ${byClaude.length} failures in one call…`, { status: 'running' });
+      feed(`Asking Claude about ${byClaude.length} failures as ${questions} questions, in one call…`, { status: 'running' });
     });
   }
   for (const r of byClaude) {
@@ -295,7 +309,7 @@ function timeline() {
     if (r.reruns.length) at(450, () => moveChip(r.test, 'reruns'));
     r.reruns.forEach((outcome, i) => {
       const most = MAX_RERUNS[r.label] || r.reruns.length;
-      at(500, () => {
+      at(380, () => {
         rerunDot(r, outcome);
         feed(`Rerun ${i + 1} of ${most}: ${outcome} (${shortName(r.test)})`, { status: outcome === 'passed' ? 'passed' : 'failed' });
       });
@@ -354,14 +368,18 @@ function stats() {
 function problems() {
   const groups = D.facts.groups || [];
   const title = groups.length < D.reviews.length
-    ? `${D.reviews.length} failures, ${groups.length} problems`
+    ? `${D.reviews.length} failures → ${groups.length} causes`
     : `${D.reviews.length} failures, each with its own cause`;
   return make('div', 'card problems', make('h3', '', title),
     make('ul', '', ...groups.map((g) => {
       const review = reviewOf(g.tests[0]);
-      return make('li', '', icon(groupStatus[review?.group] || 'failed'), make('b', '', `×${g.tests.length}`),
-        make('span', '', g.cause, make('br'), review ? labelConfidence(g.label, review.confidence) : make('small', 'soft', words(g.label))),
+      const affected = g.tests.length > 1
+        ? make('small', 'affected', `1 cause, ${g.tests.length} tests affected${g.why ? ` · grouped by ${g.why}` : ''}`)
+        : null;
+      const row = make('li', g.tests.length > 1 ? 'many' : '', icon(groupStatus[review?.group] || 'failed'), make('b', '', `×${g.tests.length}`),
+        make('span', '', g.cause, make('br'), review ? labelConfidence(g.label, review.confidence) : make('small', 'soft', words(g.label)), affected),
         make('span', 'soft', g.tests.map(shortName).join(', ')));
+      return row;
     })));
 }
 
@@ -535,7 +553,10 @@ function failureCard(r) {
   card.dataset.test = r.test;
 
   const why = make('div', 'why',
-    make('h3', '', 'Why'), make('p', '', r.reason), confidenceBar(r.confidence),
+    make('h3', '', 'Why'), make('p', '', r.reason),
+    r.flakyEvidence ? make('p', 'flaky-evidence', make('b', '', 'Flaky evidence: '), r.flakyEvidence) : null,
+    r.causeGroup ? make('p', 'group-note', make('b', '', `1 cause, ${r.causeGroup.length} tests affected: `), r.causeGroup.filter((t) => t !== r.test).map(shortName).join(', ')) : null,
+    confidenceBar(r.confidence),
     make('p', 'soft reruns', 'Reruns: ',
       r.reruns.length ? make('span', 'dots', ...r.reruns.map((o) => make('i', o === 'passed' ? 'ok' : 'no'))) : 'none',
       r.reruns.length ? ` ${r.reruns.join(', ')}` : null));
@@ -636,15 +657,61 @@ function drawImpact() {
       bar),
     tile(f.bugsReadyMs ? clock(f.bugsReadyMs) : '–', 'Tests end to bug report'),
     tile(`$${f.api.costUsd.toFixed(3)}`, 'API cost of the run',
-      investigationCost ? make('p', 'soft', `+ $${investigationCost.toFixed(3)} for the investigation`) : null));
+      investigationCost ? make('p', 'soft', `+ $${investigationCost.toFixed(3)} for the investigation`) : null),
+    scaleCard());
+}
+
+// What a month of builds like this one would mean. Clearly an estimate.
+const BUILDS_PER_MONTH = 20; // assumed
+function scaleCard() {
+  const f = D.facts;
+  const failures = D.reviews.length;
+  const byHandHours = (BUILDS_PER_MONTH * failures * MINUTES_PER_FAILURE) / 60;
+  const leftHours = (BUILDS_PER_MONTH * f.toPerson * MINUTES_PER_FAILURE) / 60;
+  const cost = BUILDS_PER_MONTH * f.api.costUsd;
+  const row = (value, label) => make('li', '', make('strong', '', value), make('span', '', label));
+  return make('div', 'card scale',
+    make('div', 'head', make('h3', '', `At this scale: ${BUILDS_PER_MONTH} builds a month like this one`), make('span', 'tag', 'Estimate')),
+    make('ul', '',
+      row(`${failures} → ${causeCount()}`, 'failures → causes in this run (measured)'),
+      row(`~${Math.round(byHandHours)} h`, `triage by hand a month (${failures} failures × ${MINUTES_PER_FAILURE} min, assumed)`),
+      row(`~${Math.round(leftHours)} h`, `left for a person with the agent (${f.toPerson} unsure per build)`),
+      row(`~$${cost.toFixed(2)}`, `API cost a month (this run’s measured cost × ${BUILDS_PER_MONTH})`)),
+    make('p', 'soft', `Assumes ${BUILDS_PER_MONTH} builds a month with the same failures and ${MINUTES_PER_FAILURE} minutes to triage one failure by hand. Checking the drafts is not counted.`));
+}
+
+// ---------- Accuracy check on labelled sample failures ----------
+
+function drawAccuracy() {
+  const a = D.accuracy;
+  byId('accuracy').hidden = !a;
+  if (!a) return;
+  const row = (c) => make('li', '', icon('failed'), make('span', 'name', c.name),
+    make('span', 'soft', `${words(c.got)}, should be ${words(c.expected)}`),
+    c.reason ? make('p', 'soft why', c.reason) : null);
+  const labels = Object.entries(a.byLabel).map(([label, n]) =>
+    make('li', '', make('b', '', `${n.matched}/${n.total}`), make('span', '', words(label))));
+  byId('accuracy-body').replaceChildren(
+    make('p', 'big', make('strong', '', `${a.matched} of ${a.checked}`), ' matched'),
+    make('ul', 'by-label', ...labels),
+    a.mismatches.length
+      ? make('div', '', make('h3', '', `Mismatches · ${a.mismatches.length}`), make('ul', 'mismatches', ...a.mismatches.map(row)))
+      : make('p', 'soft', 'No mismatches.'),
+    make('p', 'soft', `${a.total} made-up failures with labels a person chose. ${a.questions} questions to Claude after grouping, in one call, $${a.costUsd.toFixed(3)}. The other cases were answered by the free rules.`));
 }
 
 function drawHistory() {
   const runs = D.history;
+  // Tests that passed in every build would only make the grid long.
+  const changed = D.tests.filter((test) => !test.passed || runs.some((r) => (r.results[test.name] || 'passed') !== 'passed'));
   const legend = make('div', 'legend', ...['passed', 'passed_on_rerun', 'failed', 'not_run']
     .map((s) => make('span', '', icon(s), STATUS[s].text)));
-  const head = make('tr', '', make('th', '', 'Test'), ...runs.map((r) => make('th', '', r.build, make('br'), r.date.slice(5))));
-  const rows = D.tests.map((test) => make('tr', '', make('td', '', shortName(test.name), test.api ? ' ' : null, test.api ? make('span', 'tag', 'API') : null),
+  const head = make('tr', '', make('th', '', 'Test'), ...runs.map((r) => {
+    const th = make('th', '', r.build === 'local' ? 'now' : r.build, make('br'), r.date.slice(5), r.commit ? make('small', '', r.commit.slice(0, 4)) : null);
+    th.title = r.commit ? `Build ${r.build}, commit ${r.commit} by ${r.author}: ${r.message}` : `This run, ${r.date}`;
+    return th;
+  }));
+  const rows = changed.map((test) => make('tr', '', make('td', '', shortName(test.name), test.api ? ' ' : null, test.api ? make('span', 'tag', 'API') : null),
     ...runs.map((r) => {
       const status = r.results[test.name] || 'not_run';
       const cell = make('td', '', icon(STATUS[status] ? status : 'failed'));
@@ -652,7 +719,8 @@ function drawHistory() {
       return cell;
     })));
   byId('history-body').replaceChildren(legend,
-    make('div', 'history-grid', make('table', '', make('thead', '', head), make('tbody', '', ...rows))));
+    make('div', 'history-grid', make('table', '', make('thead', '', head), make('tbody', '', ...rows))),
+    make('p', 'soft', `${D.tests.length - changed.length} other tests passed in every build. Past builds, commits and authors are sample data; hover a build for its commit.`));
 }
 
 // ---------- Playing ----------
@@ -720,31 +788,55 @@ async function play() {
 }
 
 function idleCaption() {
-  caption('Press <b>▶ Run</b> to watch the recorded run (about 30 s), or <b>Start tour</b> for a 5-step walkthrough.');
+  // timeline() only lists the steps; nothing runs until a step is called.
+  const seconds = Math.round(timeline().reduce((sum, step) => sum + step.wait, 0) / 5000) * 5;
+  caption(`Press <b>▶ Run</b> to watch the recorded run (about ${seconds} s), or <b>Start tour</b> for a 5-step walkthrough.`);
 }
 
 // ---------- The guided tour ----------
+
+// A flaky test that passed on rerun, preferring the clearest evidence.
+const rerunExample = () => {
+  const rerun = D.reviews.filter((r) => r.flakyEvidence && r.group === 'passed_on_rerun');
+  return rerun.find((r) => r.flakyEvidence.startsWith('Passed and failed')) || rerun[0];
+};
 
 const TOUR = [
   {
     target: () => byId('tests-card'),
     title: 'Tests run',
-    text: () => `${D.tests.length} automated checks: ${D.tests.filter((t) => !t.api).length} in a real Chrome browser, ${D.tests.filter((t) => t.api).length} on the API. ${D.tests.filter((t) => !t.passed).length} fail.`,
+    text: () => `${D.tests.length} automated checks on a sample CAD app: ${D.tests.filter((t) => !t.api).length} in a real Chrome browser, ${D.tests.filter((t) => t.api).length} on the API. ${D.reviews.length} fail.`,
   },
   {
-    target: () => byId('flow-card'),
-    title: 'Triage',
-    text: () => 'Free rules label clear outages. Claude labels the rest in one call, with a confidence score. Each failure lands in one lane.',
+    target: () => document.querySelector('.problems'),
+    title: 'Grouping',
+    text: () => {
+      const g = causeGroups()[0];
+      const example = g ? ` Here ${g.causeGroup.length} tests share ${g.groupedBy}: 1 cause, ${g.causeGroup.length} tests affected.` : '';
+      return `${D.reviews.length} failures → ${causeCount()} causes. Free rules label clear outages. Simple checks group failures with one cause, and Claude gets one question per group.${example}`;
+    },
   },
   {
-    target: () => openCard(D.reviews.find((r) => r.group === 'passed_on_rerun') || D.reviews[0]),
+    target: () => openCard(rerunExample() || D.reviews.find((r) => r.group === 'passed_on_rerun')),
     title: 'Safe reruns',
-    text: () => 'Only possible glitches are retried. This check failed, then passed on a later try: flaky, not a bug.',
+    text: () => {
+      const r = rerunExample();
+      return `Only possible glitches are retried. This check failed, then passed on a rerun.${r ? ` It may be called flaky only with proof in its history: ${r.flakyEvidence}.` : ''}`;
+    },
   },
   {
-    target: () => byId('results-body').firstElementChild,
+    target: () => {
+      const fixTest = D.diffs.find((d) => d.fix?.verified)?.test;
+      const fixCard = openCard(fixTest && reviewOf(fixTest));
+      const bugTest = D.bugs[0]?.tests[0];
+      return openCard(bugTest && reviewOf(bugTest)) || fixCard;
+    },
     title: 'Outputs',
-    text: () => `It suggests ${D.verdict}, writes one bug draft per cause, and a test fix it already verified in a temporary copy.`,
+    text: () => {
+      const bug = D.bugs[0];
+      const fixes = D.diffs.filter((d) => d.fix?.verified).length;
+      return `It suggests ${D.verdict}. One bug draft per cause${bug ? `: this one lists all ${bug.tests.length} affected UI and API tests` : ''}. Out-of-date tests get a fix, verified in a temporary copy (${fixes} verified).`;
+    },
   },
   {
     target: () => {
@@ -821,7 +913,7 @@ function endTour() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const date = new Date(D.recordedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  byId('recorded').textContent = `Replay of a real run, with AI results from Claude, recorded on ${date}`;
+  byId('recorded').textContent = `Replay of a real run on sample data, recorded on ${date}`;
   byId('repo-link').href = REPO_URL;
 
   const video = byId('video');
@@ -849,6 +941,7 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('resize', fitHeader);
   showFinal();
   drawHistory();
+  drawAccuracy();
   idleCaption();
   byId('play').onclick = play;
   byId('tour-start').onclick = startTour;

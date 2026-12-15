@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Run &amp; Review Agent: replay of a real run</title>
+  <title>Run &amp; Review Agent: replay of a real run on sample data</title>
   <meta name="description" content="An AI agent that triages failed automated tests, reruns glitches and drafts bug reports and test fixes. Replay of a real run.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="replay.css">
@@ -14,7 +14,7 @@
   <header class="top">
     <div class="top-inner">
       <h1>Run &amp; Review Agent</h1>
-      <span id="recorded" class="recorded">Replay of a real run</span>
+      <span id="recorded" class="recorded">Replay of a real run on sample data</span>
       <div class="controls">
         <button id="tour-start" class="secondary" type="button">Start tour</button>
         <button id="play" class="primary" type="button">▶ Run</button>
@@ -25,6 +25,7 @@
   </header>
 
   <main>
+    <p class="sample-note"><span class="tag">Sample data</span> The CAD app, its bugs, commits, authors and past builds are made up. The test run, reruns and Claude's answers are real.</p>
     <p class="intro">When automated tests fail, this agent <b>works out why</b>, <b>retries the glitches</b> and <b>drafts the bug reports and fixes</b>. A person makes the final call.</p>
 
     <section id="video" class="video" aria-label="Video"></section>
@@ -53,6 +54,12 @@
     <section id="impact" aria-labelledby="impact-title">
       <div class="head"><h2 id="impact-title">Impact</h2></div>
       <div id="impact-body" class="impact"></div>
+    </section>
+
+    <section id="accuracy" class="card" aria-labelledby="accuracy-title" hidden>
+      <div class="head"><h2 id="accuracy-title">Accuracy check</h2><span class="tag">Sample data</span></div>
+      <p class="soft">The same triage, run on made-up failures whose correct label a person chose.</p>
+      <div id="accuracy-body" class="accuracy"></div>
     </section>
 
     <section id="history" class="card" aria-labelledby="history-title">
