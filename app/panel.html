@@ -134,6 +134,34 @@
     </div>
 
     <div id="view-about" class="view" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <section class="card plug" aria-labelledby="plug-title">
+      <div class="head">
+        <h2 id="plug-title">How it plugs in</h2>
+        <span class="tag">Starts read-only</span>
+      </div>
+      <ol class="plug-flow">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9l2 2 4-4M9 15h6"/></svg>
+          <b>Jenkins</b><small>Selenium tests, JUnit report</small>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+          <b>Agent stage</b><small>Triage, reruns, drafts</small>
+        </li>
+        <li class="plug-ends">
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0v1H8zM6 10h12v4a6 6 0 0 1-12 0zM12 14v6M3 12h3M18 12h3M4 19l2.5-2M20 19l-2.5-2"/></svg>
+            <span><b>Bug tracker</b><small>Draft issues</small></span>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9c0 6-12 3-12 6"/></svg>
+            <span><b>GitLab</b><small>Merge requests for test fixes</small></span>
+          </div>
+        </li>
+      </ol>
+      <p class="soft">Today the drafts are files in <code>bugs/</code> and <code>proposals/</code>. A person files the issue or opens the merge request.</p>
+    </section>
+
     <section class="card real-data" aria-labelledby="conversion-title">
       <div class="head">
         <h2 id="conversion-title">Java to JavaScript <em class="tag">Demo</em></h2>

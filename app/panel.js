@@ -169,6 +169,7 @@ function startInvestigation(test, from, dryRun, appUrl) {
 
 async function startRun(dryRun, appUrl) {
   run = { state: 'running', dryRun, step: 'Running the tests', tests: [], failures: [], verdict: '' };
+  investigation = null; // it belonged to the previous run's cards and feed
   const env = { ...process.env, BASE_URL: appUrl }; // test this copy of the app
   try {
     checkDiskSpace();

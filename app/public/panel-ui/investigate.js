@@ -97,7 +97,9 @@ async function loadInvestigations() {
     ...Object.values((await getJson('/panel/data/investigations/dry')) || {}),
   ].filter((r) => r.from === kind && (!shownRunId || r.runId === shownRunId));
   for (const [test, box] of investigationBoxes) {
-    const latest = saved.filter((r) => r.test === test).sort((a, b) => a.time.localeCompare(b.time)).at(-1);
+    // A real investigation says more than a scripted dry run, so it is shown first.
+    const mine = saved.filter((r) => r.test === test).sort((a, b) => a.time.localeCompare(b.time));
+    const latest = mine.filter((r) => !r.dryRun).at(-1) || mine.at(-1);
     if (latest && !box.dataset.live) drawInvestigation(box, latest);
   }
 }

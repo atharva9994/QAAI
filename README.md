@@ -105,7 +105,8 @@ The page has three tabs:
 - **Run:** the run itself, the results and the Impact numbers. Draft bug reports are folded;
   select **Show draft** to read one.
 - **Insights:** the history of past runs, flaky tests and the accuracy check.
-- **About:** the Java to JavaScript demo, how it works and why this approach.
+- **About:** how it plugs in (Jenkins, the agent stage, a bug tracker and GitLab; it starts
+  read-only), the Java to JavaScript demo, how it works and why this approach.
 
 The app only accepts connections from your own computer, and the API key is never sent to
 the page.
