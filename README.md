@@ -42,7 +42,7 @@ All data is made up: the app, the commits, the test history and the bugs.
    | `proposals/` | One suggested test update (diff) per expected change. Never applied automatically |
    | `run.json` | Times, API cost, fix checks and failure groups of the last run, for the control panel |
    | `screenshots/` | What Chrome showed when each test failed |
-   | `decisions.jsonl` | One line per decision |
+   | `decisions.jsonl` | One line per decision, and one per investigation |
    | `history.json` | Results of past runs. The first four runs are sample data |
 
    Each normal run replaces the files in `bugs/` and `proposals/`, so copy any draft
@@ -97,23 +97,38 @@ git apply proposals/part-page-saves-the-part.diff
 ### Use the control panel instead
 
 With the app running, open <http://localhost:3000/panel> and select **Run**. The page shows the
-pipeline, each test and each decision of the agent as it happens, and then the results and the
-history. Turn on **Dry run** to make no API calls. Only one run can go on at a time.
+pipeline, each test and each decision of the agent as it happens, and then the results. Turn on
+**Dry run** to make no API calls. Only one run can go on at a time.
+
+The page has three tabs:
+
+- **Run:** the run itself, the results and the Impact numbers. Draft bug reports are folded;
+  select **Show draft** to read one.
+- **Insights:** the history of past runs, flaky tests and the accuracy check.
+- **About:** the Java to JavaScript demo, how it works and why this approach.
 
 The app only accepts connections from your own computer, and the API key is never sent to
 the page.
 
 The panel also has these parts:
 
-| Part | What it shows | API calls |
-|---|---|---|
-| Impact | Failures triaged automatically or sent to a person, times, and API cost | none extra |
-| Problems | Failures with the same label and error, shown as one problem | none |
-| Screenshots | What Chrome showed when each check failed, in the failure's card | none |
-| Simulate 200 tests | Replays a made-up run with 25 failures. Labelled SIMULATED everywhere | none |
-| Flaky tests | How often each test's result changes, with a suggested fix for flaky tests | none |
-| Accuracy check | Runs the triage on 10 made-up failures with known answers | 1 |
-| Java to JavaScript (demo) | Converts a sample Java test, runs it and shows both versions | 1 |
+| Part | Tab | What it shows | API calls |
+|---|---|---|---|
+| Impact | Run | Failures triaged automatically or sent to a person, times, and API cost | none extra |
+| Problems | Run | Failures with the same label and error, shown as one problem | none |
+| Screenshots | Run | What Chrome showed when each check failed, in the failure's card | none |
+| Investigate | Run | In a failure's card: Claude chooses up to 6 steps (rerun the test, read the test code, look at the screenshot, check recent commits, try a fix in a temporary copy), shows why it chose each one, and ends with a conclusion and its confidence | 1 per step, plus 1 |
+| Simulate 200 tests | Run | Replays a made-up run with 25 failures. Labelled SIMULATED everywhere | none |
+| Flaky tests | Insights | How often each test's result changes, with a suggested fix for flaky tests | none |
+| Accuracy check | Insights | Runs the triage on 10 made-up failures with known answers | 1 |
+| Java to JavaScript (demo) | About | Converts a sample Java test, runs it and shows both versions | 1 |
+
+**Investigate** is the one part where Claude decides what to do next. The step limit,
+the tools and the checks are in code: a fix is only tried in a temporary copy, nothing
+is filed or applied, and a person decides. With **Dry run** on, a fixed list of steps runs
+instead, marked SCRIPTED, with no API call. Each investigation is added to
+`decisions.jsonl` (or `dry-run/decisions.jsonl`). From a terminal:
+`node scripts/investigate.js --test "Part page shows the correct mass" [--dry-run]`.
 
 With **Dry run** on, the accuracy check only tests the fixed rule, and the Java demo uses a
 conversion that was written in advance. Both are then free. You can also run them from a
@@ -159,6 +174,7 @@ prompts, and the length of the answers was assumed. The panel shows the cost of 
 | Full run with 3 or 4 failures | 2 | 1 to 2 cents |
 | Accuracy check | 1 | 2 to 3 cents |
 | Java conversion | 1 | about 1 cent or less |
+| Investigate one failure | 2 to 7 | 1 to 6 cents (the mass bug: 2 steps, 1.4 cents) |
 | Dry run, simulation, flaky tests, checking a fix | 0 | free |
 
 All failures of a run go to Claude in one call, so the cost grows with the number of
@@ -402,6 +418,7 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/flaky.js` | Flakiness scores and suggestions |
 | `lib/groups.js`, `lib/names.js` | Group failures with the same cause, and make file names from test names |
 | `lib/accuracy.js`, `lib/convert.js`, `scripts/task.js` | The accuracy check and the Java demo |
+| `lib/investigate.js`, `scripts/investigate.js` | The Investigate button: the tools, the step limit and the log |
 | `lib/env.js`, `lib/disk.js` | Shared settings and the check for free disk space |
 | `fixtures/` | Made-up data: the simulated run, the accuracy cases and the sample Java test |
 | `recent-changes.json` | Made-up recent commits |

@@ -21,13 +21,20 @@ const REPORTS = {
 const HISTORY_FILE = process.env.HISTORY_FILE || path.join(ROOT, 'history.json');
 
 // The result files that the page may read, in the project folder or in dry-run.
-const DATA_FILES = { run: 'run.json', accuracy: 'accuracy.json', conversion: 'conversion.json' };
+const DATA_FILES = {
+  run: 'run.json',
+  accuracy: 'accuracy.json',
+  conversion: 'conversion.json',
+  investigations: 'investigations.json',
+};
 const FOLDERS = { real: ROOT, dry: path.join(ROOT, 'dry-run') };
 const TASKS = ['accuracy', 'conversion']; // see scripts/task.js
 
 // The current or latest run. There is only one, so two runs can never overlap.
 let run = { state: 'idle' }; // state: idle, running, done or failed
 let task = ''; // the extra task that is running now, if any
+// The current or latest investigation of one failure (see scripts/investigate.js).
+let investigation = null;
 
 // Step 1: run all tests (the same as "npm test") and note each result as it appears.
 function runTests(env) {
@@ -127,6 +134,39 @@ function runTask(name, dryRun, appUrl) {
   });
 }
 
+// Investigates one failure, and notes each step that Claude (or the script) takes.
+function startInvestigation(test, from, dryRun, appUrl) {
+  investigation = { state: 'running', test, from, dryRun, steps: [], started: Date.now() };
+  task = 'investigate';
+  const finish = (state, error) => {
+    investigation.state = state;
+    if (error) investigation.error = error;
+    task = '';
+  };
+  try {
+    checkDiskSpace();
+  } catch (error) {
+    return finish('failed', error.message);
+  }
+  const args = ['--test', test, '--from', from, ...(dryRun ? ['--dry-run'] : [])];
+  const child = fork(path.join(ROOT, 'scripts', 'investigate.js'), args, {
+    cwd: ROOT, env: { ...process.env, BASE_URL: appUrl }, silent: true, timeout: 10 * 60 * 1000,
+  });
+  child.on('message', ({ type, step }) => {
+    if (type === 'step') investigation.steps[step.number - 1] = step;
+  });
+  let errors = '';
+  child.stderr.on('data', (text) => (errors += text));
+  child.stdout.resume();
+  child.on('error', (error) => finish('failed', error.message));
+  child.on('close', (code) => {
+    if (code !== 0) return finish('failed', errors.trim().split('\n').pop() || 'The investigation stopped early.');
+    const file = path.join(FOLDERS[dryRun ? 'dry' : 'real'], DATA_FILES.investigations);
+    investigation.result = JSON.parse(fs.readFileSync(file, 'utf8'))[test];
+    finish('done');
+  });
+}
+
 async function startRun(dryRun, appUrl) {
   run = { state: 'running', dryRun, step: 'Running the tests', tests: [], failures: [], verdict: '' };
   const env = { ...process.env, BASE_URL: appUrl }; // test this copy of the app
@@ -162,7 +202,7 @@ function createPanel(port) {
   panel.get('/', (req, res) => res.sendFile(path.join(__dirname, 'panel.html')));
 
   panel.get('/status', (req, res) => {
-    res.json({ ...run, hasLastReport: fs.existsSync(REPORTS.real) });
+    res.json({ ...run, hasLastReport: fs.existsSync(REPORTS.real), investigation });
   });
 
   panel.get('/report/:kind', (req, res) => {
@@ -223,6 +263,16 @@ function createPanel(port) {
     } finally {
       task = '';
     }
+  });
+
+  // Starts an investigation of one failure. The page follows it with /status.
+  panel.post('/investigate', express.json(), checkStart, (req, res) => {
+    const { test, from } = req.body;
+    if (typeof test !== 'string' || test.length > 300 || !Object.hasOwn(FOLDERS, from)) {
+      return res.status(400).json({ error: 'Say which failure to investigate' });
+    }
+    startInvestigation(test, from, req.body.dryRun, appUrl);
+    res.status(202).json({ started: true });
   });
 
   panel.post('/run', express.json(), checkStart, (req, res) => {

@@ -77,6 +77,17 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-
 .message { padding: 12px 16px; border-radius: 8px; background: var(--removed); overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; }
 
+/* Tabs */
+.tabs { display: flex; gap: 4px; padding: 4px; width: max-content; max-width: 100%; background: var(--raised); border-radius: 10px; }
+.tabs button { padding: 7px 18px; border: 0; border-radius: 7px; background: none; color: var(--soft); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs [aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.view[hidden] { display: none; }
+.fold > summary { cursor: pointer; width: max-content; font-size: 14px; font-weight: 600; color: var(--accent); }
+.fold[open] > summary { margin-bottom: 10px; }
+
 /* Pipeline */
 .timer { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
@@ -154,11 +165,11 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-
 .stat strong { display: block; font-size: 32px; font-weight: 600; line-height: 1.25; }
 .stat > span { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .failure { padding: 0; }
-.failure summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 20px; cursor: pointer; list-style: none; border-radius: 12px; }
-.failure summary::-webkit-details-marker { display: none; }
-.failure summary::after { content: ""; width: 7px; height: 7px; margin: 0 3px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
-.failure[open] summary::after { transform: rotate(225deg); }
-.failure summary:hover { background: var(--raised); }
+.failure > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 20px; cursor: pointer; list-style: none; border-radius: 12px; }
+.failure > summary::-webkit-details-marker { display: none; }
+.failure > summary::after { content: ""; width: 7px; height: 7px; margin: 0 3px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.failure[open] > summary::after { transform: rotate(225deg); }
+.failure > summary:hover { background: var(--raised); }
 .failure .name { flex: 1 1 200px; font-weight: 600; }
 .failure .name small { display: block; font-weight: 400; }
 .failure .inside { padding: 4px 20px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -183,7 +194,7 @@ th { color: var(--soft); font-weight: 500; }
 /* History */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 18px; font-size: 13px; }
 .legend > span { display: inline-flex; align-items: center; gap: 7px; }
-.history { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; }
+.history { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 .chart { display: flex; gap: 6px; height: 220px; border-bottom: 1px solid var(--line); }
 .column {
@@ -316,7 +327,10 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 }
 @media (max-width: 620px) {
   .top-inner, main { padding-left: 14px; padding-right: 14px; }
-  main { gap: 14px; padding-top: 14px; }
+  main, .view { gap: 14px; }
+  main { padding-top: 14px; }
+  .tabs { width: 100%; }
+  .tabs button { flex: 1; padding: 7px 8px; }
   .controls { width: 100%; margin: 0; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
   .controls .secondary { order: 1; flex: 1; }
   .controls .primary { order: 2; flex: 1; }
@@ -330,7 +344,7 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
   .card { padding: 16px; }
   .failure { padding: 0; }
   .failure .name { flex-basis: calc(100% - 32px); } /* the label goes on its own line */
-  .failure summary::after { margin-left: auto; }
+  .failure > summary::after { margin-left: auto; }
   .stat { padding: 14px 16px; }
   .pipeline { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .pipeline li { padding: 7px 0 7px 18px; display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
@@ -343,3 +357,15 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Investigation, in a failure card */
+.investigation { padding-top: 16px; border-top: 1px solid var(--line); }
+.investigation .head { margin-bottom: 10px; align-items: center; }
+.investigation .head h3 { margin: 0; }
+.investigation .steps { display: grid; gap: 10px; margin-bottom: 14px; font-size: 14px; }
+.investigation .steps li { display: flex; gap: 10px; align-items: flex-start; }
+.investigation .steps small { display: block; color: var(--soft); overflow-wrap: anywhere; }
+.step-number { background: var(--raised); color: var(--soft); font-size: 12px; font-weight: 600; }
+.investigation .conclusion { display: grid; gap: 10px; padding: 16px 18px; background: var(--raised); border-radius: 10px; font-size: 14px; }
+.investigation .conclusion .label { display: flex; align-items: center; gap: 10px; font-size: 15px; text-transform: capitalize; }
+.investigation .conclusion .label .badge, .investigation .conclusion .label .tag { text-transform: none; }

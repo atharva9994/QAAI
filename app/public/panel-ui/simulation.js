@@ -115,6 +115,7 @@ async function playSimulation(data) {
 
 async function startSimulation() {
   simulated = true;
+  showTab('run'); // Insights shows real data only
   clearTimeout(pollTimer);
   updateButtons();
   try {

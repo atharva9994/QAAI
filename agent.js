@@ -143,6 +143,8 @@ async function main() {
     reviews.push({
       test: failure.name,
       title: failure.title,
+      file: failure.file && path.relative(__dirname, failure.file),
+      error: failure.error,
       isSetup: !isTest,
       ...decisions[i],
       reruns: attempts.map((attempt) => attempt.outcome),

@@ -272,7 +272,7 @@ function showFeed(run, live) {
   const { start } = simulated ? {} : readTimes();
   let changed = false;
 
-  for (const event of feedEvents(run)) {
+  for (const event of [...feedEvents(run), ...investigationEvents(run.investigation)]) {
     const old = feedItems.get(event.key);
     if (old?.text === event.text) continue;
     changed = true;
@@ -428,11 +428,14 @@ function failureCard(failure) {
   }
 
   if (failure.bug) {
+    // Folded, because a full bug report is about a screen long.
+    const title = failure.bug.querySelector('h3, h4')?.textContent || 'Draft bug report';
     inside.append(make(
       'div', '',
       make('h3', '', 'Draft bug report'),
-      make('p', 'soft', 'Please check it before filing.'),
-      make('div', 'document', ...[...failure.bug.children].map(safeCopy))
+      make('p', 'soft', `${title}. Please check it before filing.`),
+      make('details', 'fold', make('summary', '', 'Show draft'),
+        make('div', 'document', ...[...failure.bug.children].map(safeCopy)))
     ));
   }
   if (failure.diff) {
@@ -448,6 +451,7 @@ function failureCard(failure) {
       make('pre', 'diff', ...lines)
     ));
   }
+  if (shownKind) inside.append(investigationBox(failure)); // see investigate.js
   return make('details', 'card failure', summary, inside);
 }
 
@@ -487,6 +491,9 @@ function showResults(report, kind, note) {
   );
 
   const problems = report.groups ? [problemsCard(report)] : [];
+  shownKind = kind;
+  shownRunId = report.facts?.runId || '';
+  investigationBoxes.clear();
   let cards = report.failures.map(failureCard);
   if (cards.length > MANY_FAILURES) {
     const title = make('summary', '', `Show all ${cards.length} failures`);
@@ -498,6 +505,7 @@ function showResults(report, kind, note) {
   byId('full-report').hidden = !kind; // a simulation has no report file
   byId('full-report').href = `/panel/report/${kind}`;
   byId('results').hidden = false;
+  if (kind) loadInvestigations().catch(console.error);
 }
 
 // ---------- History ----------
@@ -585,10 +593,11 @@ function showMessage(text) {
 
 // Only one thing can run at a time.
 function updateButtons() {
-  const busy = state === 'running' || state === 'starting' || taskRunning || simulated;
+  const busy = state === 'running' || state === 'starting' || taskRunning || investigating || simulated;
   for (const id of ['run', 'dry', 'simulate', 'accuracy-run', 'conversion-run']) {
     byId(id).disabled = busy;
   }
+  for (const button of document.querySelectorAll('.investigate')) button.disabled = busy;
   byId('run').textContent = state === 'running' && !simulated ? 'Running…' : 'Run';
 }
 
@@ -667,9 +676,10 @@ async function refresh() {
     }
 
     drawRun(run, live);
+    followInvestigation(run.investigation);
     showMessage(run.state === 'failed' ? run.step : '');
 
-    if (running) pollTimer = setTimeout(refresh, POLL_MS);
+    if (running || run.investigation?.state === 'running') pollTimer = setTimeout(refresh, POLL_MS);
     else if (before !== run.state) await showLatestReport(run);
   } catch (error) {
     console.error(error);
@@ -681,6 +691,7 @@ async function refresh() {
 
 async function startRun() {
   byId('run').disabled = true; // at once, so a double click cannot start two runs
+  showTab('run');
   const start = Date.now();
   let problem = '';
   try {
@@ -695,6 +706,37 @@ async function startRun() {
   if (problem) showMessage(problem);
 }
 
+// ---------- Tabs ----------
+
+const TAB_KEY = 'panel-tab';
+const TABS = ['run', 'insights', 'about'];
+
+function showTab(name) {
+  if (!TABS.includes(name) || (name === 'insights' && simulated)) name = 'run';
+  for (const tab of TABS) {
+    const on = tab === name;
+    byId(`tab-${tab}`).setAttribute('aria-selected', String(on));
+    byId(`tab-${tab}`).tabIndex = on ? 0 : -1;
+    byId(`view-${tab}`).hidden = !on;
+  }
+  localStorage.setItem(TAB_KEY, name);
+}
+
+function setUpTabs() {
+  for (const tab of TABS) byId(`tab-${tab}`).onclick = () => showTab(tab);
+  // Arrow keys move between tabs, as in other tab lists.
+  document.querySelector('.tabs').onkeydown = (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    const visible = TABS.filter((tab) => byId(`tab-${tab}`).offsetParent);
+    const now = visible.indexOf(localStorage.getItem(TAB_KEY));
+    const next = visible[(now + step + visible.length) % visible.length];
+    showTab(next);
+    byId(`tab-${next}`).focus();
+  };
+  showTab(localStorage.getItem(TAB_KEY) || 'run');
+}
+
 function showThemeButton() {
   const dark = document.documentElement.dataset.theme === 'dark';
   byId('theme').textContent = dark ? 'Light mode' : 'Dark mode';
@@ -702,6 +744,7 @@ function showThemeButton() {
 
 document.addEventListener('DOMContentLoaded', () => {
   showThemeButton();
+  setUpTabs();
   byId('theme').onclick = () => {
     const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
