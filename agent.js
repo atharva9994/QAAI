@@ -191,18 +191,31 @@ async function main() {
   const bugs = []; // the same texts, kept for report.html
   const diffs = [];
   let bugsReadyAt = null;
+  // Confirmed bugs with the same cause (the triage's causeId) get one report
+  // together, for example the same wrong mass on the page and in the API.
+  const bugGroups = new Map();
   for (const [i, review] of reviews.entries()) {
-    const failure = failures[i];
-
-    if (review.result === 'bug confirmed') {
-      review.output = `bugs/${fileName(failure.name)}.md`;
-      const past = pastResults(history, failure.name).slice(-10);
-      const commit = recentChanges.find((change) => change.id === review.suspectedCommit);
-      const text = buildBugReport(review, failure, past, run, commit);
-      fs.writeFileSync(path.join(outputDir, review.output), text);
-      bugs.push({ test: failure.name, text });
-      bugsReadyAt = Date.now();
-    }
+    if (review.result !== 'bug confirmed') continue;
+    const key = review.causeId || `test:${review.test}`;
+    if (!bugGroups.has(key)) bugGroups.set(key, []);
+    bugGroups.get(key).push({
+      review,
+      failure: failures[i],
+      past: pastResults(history, failures[i].name).slice(-10),
+    });
+  }
+  for (const items of bugGroups.values()) {
+    // Browser tests first: they are the easiest to follow by hand, and the
+    // report is named after the first test.
+    items.sort((a, b) => Boolean(a.failure.exchange) - Boolean(b.failure.exchange));
+    const output = `bugs/${fileName(items[0].failure.name)}.md`;
+    for (const { review } of items) review.output = output;
+    const commitId = items.map(({ review }) => review.suspectedCommit).find(Boolean);
+    const commit = recentChanges.find((change) => change.id === commitId);
+    const text = buildBugReport(items, run, commit);
+    fs.writeFileSync(path.join(outputDir, output), text);
+    bugs.push({ tests: items.map(({ failure }) => failure.name), text });
+    bugsReadyAt = Date.now();
   }
 
   // Test updates come after the bug reports, because they take longer.
@@ -284,6 +297,8 @@ async function main() {
       label: review.label,
       error: failures[i].error,
       cause: review.shortCause,
+      // Tests in one bug report are one problem.
+      sameAs: review.output?.startsWith('bugs/') ? review.output : undefined,
     }))),
   };
   fs.writeFileSync(path.join(outputDir, 'run.json'), JSON.stringify(facts, null, 2) + '\n');

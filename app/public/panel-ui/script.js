@@ -377,7 +377,9 @@ async function readReport(kind) {
       result: result.slice(1).trim(), // without the icon
       confidence: Number(confidence),
       reason: reasons[test] || '',
-      bug: bugs.find((article) => textOf(article, 'h3').startsWith(`${test}:`)),
+      // One report can cover several tests; it lists them in data-tests.
+      bug: bugs.find((article) => JSON.parse(article.dataset.tests || '[]').includes(test)) ||
+        bugs.find((article) => textOf(article, 'h3').startsWith(`${test}:`)),
       diff: diffs.find((article) => textOf(article, 'h3') === test),
     });
   }
@@ -426,7 +428,7 @@ async function readReport(kind) {
 
 // Copies only simple text elements, without links, pictures or attributes. Bug
 // reports contain error messages, which can hold anything.
-const SAFE_TAGS = 'H3 H4 P STRONG EM CODE PRE OL UL LI TABLE THEAD TBODY TR TH TD BR'.split(' ');
+const SAFE_TAGS = 'H3 H4 H5 P STRONG EM CODE PRE OL UL LI TABLE THEAD TBODY TR TH TD BR'.split(' ');
 function safeCopy(node) {
   if (node.nodeType !== Node.ELEMENT_NODE) return node.textContent;
   const tag = SAFE_TAGS.includes(node.tagName) ? node.tagName : 'span';
@@ -472,9 +474,14 @@ function failureCard(failure) {
   if (failure.bug) {
     // Folded, because a full bug report is about a screen long.
     const title = failure.bug.querySelector('h3, h4')?.textContent || 'Draft bug report';
+    const tests = JSON.parse(failure.bug.dataset.tests || '[]');
+    const others = tests.filter((test) => test !== failure.test).map((test) => `"${shortName(test)}"`);
     inside.append(make(
       'div', '',
       make('h3', '', 'Draft bug report'),
+      ...(others.length > 0
+        ? [make('p', 'shared', `One report for ${tests.length} tests with the same cause, also ${others.join(', ')}.`)]
+        : []),
       make('p', 'soft', `${title}. Please check it before filing.`),
       make('details', 'fold', make('summary', '', 'Show draft'),
         make('div', 'document', ...[...failure.bug.children].map(safeCopy)))

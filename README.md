@@ -20,6 +20,11 @@ All data is made up: the app, the commits, the test history and the bugs.
    | Part API returns the part mass in kg | The same real bug, seen in the API: `massKg` is 0 |
    | Part API lists the part revisions | Environment: the made-up CI test account's session expired, so the API answers 401 |
 
+   The mass bug fails in both a browser test and an API test. In the same call that labels
+   the failures, Claude gives each one a short cause id. Confirmed bugs with the same cause
+   get **one** bug report that lists all their failing tests, so developers get one bug, not
+   two. The panel shows "One report for 2 tests" on both cards and counts them as one problem.
+
    API tests are the ones in a suite with "API" in its name (`tests/part-api.test.js`). They
    have their own group in the panel and an API mark in `report.html`. For each failed API
    test, the request and the response are saved (the token is hidden) and added to its bug
@@ -47,7 +52,7 @@ All data is made up: the app, the commits, the test history and the bugs.
    |---|---|
    | `report.html` | Dashboard: the whole run on one page. Open it in a browser |
    | `summary.md` | Manager summary with a READY or BLOCKED suggestion |
-   | `bugs/` | One draft bug report per confirmed bug, in GitLab issue format |
+   | `bugs/` | One draft bug report per confirmed bug, in GitLab issue format. Failures with the same cause share one report |
    | `proposals/` | One suggested test update (diff) per expected change. Never applied automatically |
    | `run.json` | Times, API cost, fix checks and failure groups of the last run, for the control panel |
    | `screenshots/` | What Chrome showed when each test failed |
