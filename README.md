@@ -1,10 +1,72 @@
-# run-and-review-agent
+# Run & Review Agent
 
-A small prototype of an agent that reviews an automated test run. It reads the test
-report, works out why each test failed, reruns only the failures that may be glitches,
-and writes a manager summary and draft bug reports.
+**When automated tests fail, this AI agent works out why, retries the glitches, and drafts the bug reports and test fixes. A person makes the final call.**
 
-All data is made up: the app, the commits, the test history and the bugs.
+### ▶ [Watch the interactive replay](https://atharva9994.github.io/QAAI/)
+
+It runs in the browser with no setup. It replays a real run with real results from Claude, and has a 5-step guided tour.
+
+![The replay: tests run, and the agent labels each failure with who decided and how sure it is](docs/img/screenshot-replay.png)
+
+| One bug report for one cause, with the API request and response | Investigate: Claude picks its own steps and says why |
+|---|---|
+| ![A failed API test with request, response and a shared bug draft](docs/img/screenshot-api-bug.png) | ![An investigation with two steps and a conclusion](docs/img/screenshot-investigation.png) |
+
+## The problem
+
+A test run in CI fails, and someone has to look at every red test to find out what happened:
+- Is it a real bug?
+- Is it a glitch?
+- Is a server down?
+- Or did the app change and the test was never updated?
+
+That sorting is slow and repetitive, and real bugs wait while it happens.
+
+## How it works
+
+1. **Tests run.** Selenium checks a small demo web page in Chrome, and API tests check its API. Both write a standard JUnit report.
+2. **Triage.** Fixed rules label clear outages for free. Claude labels the rest in one call. Each label shows who decided (rule or Claude) and a confidence score. Labels it is unsure about go to a person.
+3. **Safe reruns.** Only possible glitches are retried, a suspected bug is retried once to confirm it, and nothing else is rerun.
+4. **Outputs.** The agent writes:
+   - a READY or BLOCKED suggestion;
+   - one bug draft per cause (with steps, expected and actual results, logs, the suspected commit, and the request and response for API bugs);
+   - a test fix that it has already checked in a temporary copy.
+5. **Investigate (on request).** Claude chooses up to 6 steps itself (rerun, read the test, look at the screenshot, check commits, try a fix in a copy), says why for each, and stops when it is sure.
+
+Nothing is filed, merged or changed automatically. A real run costs about 2 cents of API use. An investigation costs about 1.5 cents.
+
+## Tech stack
+
+- Node.js 20, Express 5.
+- Selenium WebDriver with headless Chrome, and Mocha with JUnit XML reports.
+- Claude Sonnet 5.5 through the Anthropic SDK, with structured output for the labels and tool use for Investigate.
+- A plain HTML, CSS and JavaScript control panel. The replay page in `docs/` is static.
+- Pipelines for GitHub Actions, GitLab CI and Jenkins (Docker).
+
+## Run it locally
+
+You need Node.js 20+ and Google Chrome. **No API key is needed for a dry run.**
+
+```powershell
+npm install
+npm start                 # terminal 1: the demo app and the control panel
+npm run agent:dry         # terminal 2: the full pipeline with no API calls (free)
+```
+
+Then open <http://localhost:3000/panel>, turn on **Dry run** and select **Run**. For real AI results, put an Anthropic API key in `.env` (see [Set up](#set-up)).
+
+## What it doesn't do yet
+
+- It has only been tried on the demo app, with 11 tests and made-up history. It has not been tried on a real project.
+- It writes drafts only. Filing issues in a bug tracker and opening merge requests are planned, and it starts read-only.
+- It has not read the app's code. A suspected commit is a guess from the commit list.
+- The time saved is an estimate (10 minutes per failure, assumed), not a measurement.
+
+All data is made up: the app, the commits, the people, the test history and the bugs.
+
+---
+
+# Details
 
 ## What it does
 
@@ -443,3 +505,18 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `.gitlab-ci.yml` | The GitLab CI pipeline |
 | `Jenkinsfile` | The Jenkins pipeline |
 | `jenkins/` | Docker files for Jenkins and its agent |
+| `docs/` | The static replay page for GitHub Pages: `index.html`, `replay.js`, `replay.css` and the recorded data |
+| `docs/build-replay.js` | Builds `docs/replay-data.js` and `docs/img/` from the last real run |
+
+## Update the replay page
+
+The replay in `docs/` shows saved results. It has no server and makes no API calls. To record a new one:
+
+```powershell
+npm run agent                                                  # a real run (not a dry run)
+node scripts/investigate.js --test "Part page shows the correct mass"   # optional
+node docs/build-replay.js
+```
+
+The script refuses dry runs and stops if it finds anything that looks like an API key or token.
+To add a video, put the file in `docs/` and set `VIDEO_URL` at the top of `docs/replay.js`.

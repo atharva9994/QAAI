@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run &amp; Review Agent: replay of a real run</title>
+  <meta name="description" content="An AI agent that triages failed automated tests, reruns glitches and drafts bug reports and test fixes. Replay of a real run.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="replay.css">
+  <script src="replay-data.js"></script>
+  <script src="replay.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <h1>Run &amp; Review Agent</h1>
+      <span id="recorded" class="recorded">Replay of a real run</span>
+      <div class="controls">
+        <button id="tour-start" class="secondary" type="button">Start tour</button>
+        <button id="play" class="primary" type="button">▶ Run</button>
+      </div>
+    </div>
+    <div id="caption" class="caption" aria-live="polite"><p></p></div>
+  </header>
+
+  <main>
+    <p class="intro">When automated tests fail, this agent <b>works out why</b>, <b>retries the glitches</b> and <b>drafts the bug reports and fixes</b>. A person makes the final call.</p>
+
+    <section id="video" class="video" aria-label="Video"></section>
+
+    <section id="pipeline-card" class="card" aria-labelledby="pipeline-title">
+      <div class="head"><h2 id="pipeline-title">Pipeline</h2><span id="speed" class="soft"></span></div>
+      <ol id="pipeline" class="pipeline">
+        <li><b>Start app</b><small>Open the part page</small></li>
+        <li><b>Run tests</b><small>Chrome and the API</small></li>
+        <li><b>Triage</b><small>Label each failure</small></li>
+        <li><b>Reruns</b><small>Rule out glitches</small></li>
+        <li><b>Report</b><small>Drafts for a person</small></li>
+      </ol>
+    </section>
+
+    <div class="live">
+      <section id="tests-card" class="card" aria-labelledby="tests-title">
+        <div class="head"><h2 id="tests-title">Tests</h2><span id="test-count" class="soft"></span></div>
+        <ul id="tests" class="tests"></ul>
+      </section>
+      <section id="feed-card" class="card feed-card" aria-labelledby="feed-title">
+        <div class="head"><h2 id="feed-title">Agent feed</h2></div>
+        <ol id="feed" class="feed" role="log" tabindex="0" aria-labelledby="feed-title"></ol>
+      </section>
+    </div>
+
+    <section id="results" aria-labelledby="results-title">
+      <div class="head"><h2 id="results-title">Results</h2></div>
+      <div id="results-body"></div>
+    </section>
+
+    <section id="impact" aria-labelledby="impact-title">
+      <div class="head"><h2 id="impact-title">Impact</h2></div>
+      <div id="impact-body" class="impact"></div>
+    </section>
+
+    <section id="history" class="card" aria-labelledby="history-title">
+      <div class="head"><h2 id="history-title">Past runs</h2><span class="soft">Each test, run by run</span></div>
+      <div id="history-body"></div>
+    </section>
+
+    <section id="plugs" class="card" aria-labelledby="plug-title">
+      <div class="head"><h2 id="plug-title">How it plugs in</h2><span class="tag">Starts read-only</span></div>
+      <ol class="plug-flow">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9l2 2 4-4M9 15h6"/></svg>
+          <b>Jenkins</b><small>Selenium and API tests, JUnit report</small>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+          <b>Agent stage</b><small>Triage, reruns, drafts</small>
+        </li>
+        <li class="plug-ends">
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0v1H8zM6 10h12v4a6 6 0 0 1-12 0zM12 14v6M3 12h3M18 12h3M4 19l2.5-2M20 19l-2.5-2"/></svg>
+            <span><b>Bug tracker</b><small>Draft issues</small></span>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9c0 6-12 3-12 6"/></svg>
+            <span><b>GitLab</b><small>Merge requests for test fixes</small></span>
+          </div>
+        </li>
+      </ol>
+      <div class="repo">
+        <p class="soft">Today the drafts are files. A person files the issue or opens the merge request.</p>
+        <a id="repo-link" class="secondary" href="#">View the code on GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="soft">The app, its bugs, the commits and the people in it are made up for this demo. The test results and AI answers are real.</p>
+  </footer>
+
+  <div id="tour" class="tour" role="dialog" aria-labelledby="tour-title" hidden>
+    <p class="count" id="tour-count"></p>
+    <h3 id="tour-title"></h3>
+    <p id="tour-text"></p>
+    <div class="buttons">
+      <button id="tour-close" class="close" type="button">End tour</button>
+      <button id="tour-back" class="secondary" type="button">Back</button>
+      <button id="tour-next" class="primary" type="button">Next</button>
+    </div>
+  </div>
+</body>
+</html>
