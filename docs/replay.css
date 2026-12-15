@@ -286,7 +286,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-
 .plug-ends > div { display: flex; align-items: center; gap: 12px; }
 .plug-ends span { display: grid; }
 .repo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.repo a.secondary { text-decoration: none; }
 footer { text-align: center; padding: 0 24px 40px; }
 
 /* Tour */

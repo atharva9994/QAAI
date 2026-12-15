@@ -1,7 +1,6 @@
 // The static replay page. It replays the recorded data in replay-data.js
 // (built by docs/build-replay.js from a real run). No server, no API calls.
 
-const REPO_URL = 'https://github.com/atharva9994/QAAI';
 const VIDEO_URL = ''; // optional: put a video file in docs/ and its name here, for example 'demo.mp4'
 const MINUTES_PER_FAILURE = 10; // assumed time for a person to triage one failure by hand
 
@@ -914,7 +913,6 @@ function endTour() {
 document.addEventListener('DOMContentLoaded', () => {
   const date = new Date(D.recordedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   byId('recorded').textContent = `Replay of a real run on sample data, recorded on ${date}`;
-  byId('repo-link').href = REPO_URL;
 
   const video = byId('video');
   if (VIDEO_URL) {
