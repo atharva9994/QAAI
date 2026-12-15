@@ -924,8 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
     player.preload = 'metadata';
     video.replaceChildren(player);
   } else {
-    video.replaceChildren(make('span', 'play', '▶'),
-      make('span', '', make('b', '', 'Short video walkthrough'), make('br'), 'Coming soon. Until then, press ▶ Run or Start tour.'));
+    video.remove(); // no video yet, so no empty box
   }
 
   byId('tour-progress').replaceChildren(...TOUR.map((step, i) => {
