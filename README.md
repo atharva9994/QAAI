@@ -183,7 +183,7 @@ The page has three tabs:
   select **Show draft** to read one.
 - **Insights:** the history of past runs, flaky tests and the accuracy check.
 - **About:** how it plugs in (Jenkins, the agent stage, a bug tracker and GitLab; it starts
-  read-only), the Java to JavaScript demo, how it works and why this approach.
+  read-only), how it works and why this approach.
 
 The app only accepts connections from your own computer, and the API key is never sent to
 the page.
@@ -199,7 +199,6 @@ The panel also has these parts:
 | Simulate 200 tests | Run | Replays a made-up run with 25 failures. Labelled SIMULATED everywhere | none |
 | Flaky tests | Insights | How often each test's result changes, with a suggested fix for flaky tests | none |
 | Accuracy check | Insights | Runs the triage on 10 made-up failures with known answers | 1 |
-| Java to JavaScript (demo) | About | Converts a sample Java test, runs it and shows both versions | 1 |
 
 **Investigate** is the one part where Claude decides what to do next. The step limit,
 the tools and the checks are in code: a fix is only tried in a temporary copy, nothing
@@ -208,9 +207,8 @@ instead, marked SCRIPTED, with no API call. Each investigation is added to
 `decisions.jsonl` (or `dry-run/decisions.jsonl`). From a terminal:
 `node scripts/investigate.js --test "Part page shows the correct mass" [--dry-run]`.
 
-With **Dry run** on, the accuracy check only tests the fixed rule, and the Java demo uses a
-conversion that was written in advance. Both are then free. You can also run them from a
-terminal: `npm run accuracy`, `npm run convert`, or `accuracy:dry` and `convert:dry`.
+With **Dry run** on, the accuracy check only tests the fixed rule, so it is free. You can also
+run it from a terminal: `npm run accuracy` or `npm run accuracy:dry`.
 
 How the numbers are worked out:
 
@@ -251,7 +249,6 @@ prompts, and the length of the answers was assumed. The panel shows the cost of 
 |---|---|---|
 | Full run with 3 or 4 failures | 2 | 1 to 2 cents |
 | Accuracy check | 1 | 2 to 3 cents |
-| Java conversion | 1 | about 1 cent or less |
 | Investigate one failure | 2 to 7 | 1 to 6 cents (the mass bug: 2 steps, 1.4 cents) |
 | Dry run, simulation, flaky tests, checking a fix | 0 | free |
 
@@ -275,7 +272,6 @@ failures, not with the number of tests.
 - The agent has not read the app's code. A suspected commit is a guess from the commit list.
 - The simulated run shows what a large run looks like. Its times and labels are invented, so
   it says nothing about real speed or accuracy.
-- The Java demo covers one small test class, not a whole suite.
 
 ## Run in GitHub Actions
 
@@ -495,10 +491,10 @@ docker compose down -v    # delete the containers, the jobs, the credential and 
 | `lib/sandbox.js`, `lib/verify.js` | Run a changed test in a temporary copy |
 | `lib/flaky.js` | Flakiness scores and suggestions |
 | `lib/groups.js`, `lib/names.js` | Group failures with the same cause, and make file names from test names |
-| `lib/accuracy.js`, `lib/convert.js`, `scripts/task.js` | The accuracy check and the Java demo |
+| `lib/accuracy.js`, `scripts/task.js` | The accuracy check |
 | `lib/investigate.js`, `scripts/investigate.js` | The Investigate button: the tools, the step limit and the log |
 | `lib/env.js`, `lib/disk.js` | Shared settings and the check for free disk space |
-| `fixtures/` | Made-up data: the simulated run, the accuracy cases and the sample Java test |
+| `fixtures/` | Made-up data: the simulated run and the accuracy cases |
 | `recent-changes.json` | Made-up recent commits |
 | `scripts/test-summary.js` | Prints the test results for the GitHub Actions run page |
 | `.github/workflows/test-and-review.yml` | The GitHub Actions workflow |

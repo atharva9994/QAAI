@@ -52,7 +52,7 @@ const byId = (id) => document.getElementById(id);
 
 let state = ''; // the run state that the page shows now; empty when the page opens
 let pollTimer;
-let taskRunning = false; // an accuracy check or a Java conversion (see insights.js)
+let taskRunning = false; // an accuracy check is running (see insights.js)
 
 async function getJson(url) {
   const response = await fetch(url);
@@ -649,7 +649,7 @@ function showMessage(text) {
 // Only one thing can run at a time.
 function updateButtons() {
   const busy = state === 'running' || state === 'starting' || taskRunning || investigating || simulated;
-  for (const id of ['run', 'dry', 'simulate', 'accuracy-run', 'conversion-run']) {
+  for (const id of ['run', 'dry', 'simulate', 'accuracy-run']) {
     byId(id).disabled = busy;
   }
   for (const button of document.querySelectorAll('.investigate')) button.disabled = busy;

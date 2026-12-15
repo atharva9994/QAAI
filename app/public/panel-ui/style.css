@@ -247,7 +247,7 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
   font-size: 12px; font-style: normal; font-weight: 500; color: var(--soft); vertical-align: middle;
 }
 
-/* Flaky tests, accuracy and the Java demo */
+/* Flaky tests and accuracy */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .secondary { padding: 7px 14px; font-size: 14px; font-weight: 500; background: var(--raised); color: var(--ink); border: 1px solid var(--line); white-space: nowrap; }
@@ -263,9 +263,6 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 .accuracy > * + * { margin-top: 10px; }
 .cases li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 5px 0; font-size: 14px; overflow-wrap: anywhere; }
 .cases .name { flex: 1 1 200px; }
-.panes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr); gap: 16px; }
-.code { margin: 0; padding: 12px 14px; overflow: auto; max-height: 420px; background: var(--page); border-radius: 8px; font-size: 12.5px; }
-.outcome > * + * { margin-top: 10px; }
 .badge.good { background: var(--added); }
 .badge.bad { background: var(--removed); }
 
@@ -321,7 +318,7 @@ figcaption { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
 @keyframes grow { from { transform: scaleX(0); } }
 
 @media (max-width: 900px) {
-  .live, .history, .pair, .panes { grid-template-columns: minmax(0, 1fr); }
+  .live, .history, .pair { grid-template-columns: minmax(0, 1fr); }
   .why-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .how ol { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

@@ -1,5 +1,5 @@
-// The parts of the panel around a run: impact, flaky tests, accuracy check and the
-// Java demo. Uses the helpers from script.js, which is loaded first.
+// The parts of the panel around a run: impact, flaky tests and the accuracy check.
+// Uses the helpers from script.js, which is loaded first.
 
 const MINUTES_KEY = 'panel-review-minutes';
 const DEFAULT_MINUTES = 10; // assumed time to review one failure by hand
@@ -135,47 +135,14 @@ function showAccuracy(result) {
   );
 }
 
-// ---------- Java to JavaScript demo ----------
+// ---------- The task button ----------
 
-function codePane(title, name, code) {
-  return make('figure', '', make('figcaption', '', make('b', '', title), ` ${name}`), make('pre', 'code', code));
-}
-
-// Shows only the converted tests. The setup around them is the same for every file.
-function testsOnly(js) {
-  const start = js.indexOf("  it('");
-  return start < 0 ? js : js.slice(start, js.lastIndexOf('});')).replace(/^ {2}/gm, '').trimEnd();
-}
-
-function showConversion(result) {
-  if (!result) return;
-  const { dryRun, java, javaName, js, fileName, tests, error, api, time } = result;
-  const rows = tests.map((test) =>
-    make('li', '', icon(test.passed ? 'passed' : 'failed'), make('span', 'name', test.title),
-      ...(test.passed ? [] : [make('span', 'soft', test.error)]))
-  );
-  byId('conversion-body').replaceChildren(
-    make('div', 'panes',
-      codePane('Java', javaName, java.slice(java.indexOf('public class'))),
-      codePane('JavaScript', dryRun ? 'sample, not from Claude' : 'converted by Claude', js ? testsOnly(js) : '–'),
-      make('figure', 'outcome',
-        make('figcaption', '', make('b', '', 'Result'), ' run in Chrome'),
-        make('ul', 'cases', ...rows),
-        ...(error ? [make('p', '', error)] : []),
-        ...(js ? [make('p', 'soft', `Saved in ${dryRun ? 'dry-run/' : ''}${fileName}`)] : []),
-        make('p', 'soft', `${costText(api)}, ${new Date(time).toLocaleString()}`)))
-  );
-}
-
-// ---------- The two task buttons ----------
-
-const TASK_VIEWS = { accuracy: showAccuracy, conversion: showConversion };
+const TASK_VIEWS = { accuracy: showAccuracy };
 
 // Says what a click will cost, because that depends on the dry run switch.
 function showTaskCosts() {
   const dry = byId('dry').checked;
   byId('accuracy-cost').textContent = dry ? 'Dry run: rule only, free' : 'Uses 1 API call';
-  byId('conversion-cost').textContent = dry ? 'Dry run: stored sample, free' : 'Uses 1 API call';
 }
 
 async function startTask(name) {

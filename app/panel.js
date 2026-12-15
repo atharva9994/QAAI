@@ -25,11 +25,10 @@ const HISTORY_FILE = process.env.HISTORY_FILE || path.join(ROOT, 'history.json')
 const DATA_FILES = {
   run: 'run.json',
   accuracy: 'accuracy.json',
-  conversion: 'conversion.json',
   investigations: 'investigations.json',
 };
 const FOLDERS = { real: ROOT, dry: path.join(ROOT, 'dry-run') };
-const TASKS = ['accuracy', 'conversion']; // see scripts/task.js
+const TASKS = ['accuracy']; // see scripts/task.js
 
 // The current or latest run. There is only one, so two runs can never overlap.
 let run = { state: 'idle' }; // state: idle, running, done or failed
